@@ -35,6 +35,31 @@ struct IPhone17ProMaxThermalReplay {
         near(snapshot.socTemperature, 43.8)
         near(snapshot.temperaturesByZone.first { $0.zone == .battery }?.representative, 37.9)
         precondition(snapshot.batteryTemperatureReadings.count == 4)
+        let withRegistry = PowerSnapshot(registry: ["Temperature": 3620], sensors: raw)
+        near(withRegistry.batteryTemperature, 36.2)
+        near(withRegistry.temperaturesByZone.first { $0.zone == .battery }?.representative, 36.2)
+        precondition(withRegistry.batteryTemperatureReadings.count == 4)
+        near(withRegistry.hottestSensor?.value, 43.8)
+
+        let registryOnly = PowerSnapshot(registry: ["Temperature": 3620])
+        near(registryOnly.batteryTemperature, 36.2)
+        near(registryOnly.temperaturesByZone.first { $0.zone == .battery }?.representative, 36.2)
+        precondition(registryOnly.temperatures.isEmpty && registryOnly.hottestSensor == nil)
+        precondition(registryOnly.temperaturesByZone.first?.readings.isEmpty == true)
+
+        let invalidRegistry = PowerSnapshot(registry: ["Temperature": 36_200], sensors: raw)
+        near(invalidRegistry.batteryTemperature, 37.9)
+        near(invalidRegistry.temperaturesByZone.first { $0.zone == .battery }?.representative, 37.9)
+        let unavailable = PowerSnapshot()
+        precondition(unavailable.batteryTemperature == nil && unavailable.temperaturesByZone.isEmpty)
+        let discharging = PowerSnapshot(registry: ["Voltage": 4000, "InstantAmperage": -500])
+        near(discharging.batteryWatts, -2)
+        precondition(discharging.batteryWatts.map(Formatting.watts) == "-2.00")
+        let idle = PowerSnapshot(registry: ["Voltage": 4000, "InstantAmperage": 0])
+        near(idle.batteryWatts, 0)
+        precondition(unavailable.batteryWatts == nil)
+
+
         // Synthetic key metadata in a separate duplicate-merging test.
         let duplicate = [
             HIDSensors.Reading(name: "gas gauge battery", kind: .temperature, value: 37.8, key: "TB0t", index: 0),

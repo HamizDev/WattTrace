@@ -9,13 +9,7 @@ struct ThermalView: View {
     private var unit: TemperatureDisplayUnit { monitor.temperatureUnit }
     private let form = DeviceForm.current
 
-    /// One reading per zone, which is what the map draws: the hottest *live* one,
-    /// or for the battery the median its readout uses.
-    ///
-    /// It used to take `readings.first`, which included `PMU tcal` — a calibration
-    /// constant pinned at 51.8 °C. That made the SoC blob permanently red and put a
-    /// 52° pin on the map while the "Hottest" readout right underneath, which does
-    /// exclude it, said 44°. The same screen contradicted itself.
+    /// Each pin uses the same representative temperature as its zone header.
     private var zoneReadings: [(zone: ThermalZone, celsius: Double)] {
         snapshot.temperaturesByZone.compactMap { group in
             group.representative.map { (group.zone, $0) }
@@ -25,6 +19,8 @@ struct ThermalView: View {
     var body: some View {
         PageScaffold("Thermal") {
             statePanel
+            if !zoneReadings.isEmpty { mapPanel }
+            if snapshot.hottestSensor != nil { trendPanel }
             if snapshot.temperatures.isEmpty {
                 Panel("Sensors", systemImage: "sensor") {
                     EmptyNote(text: snapshot.temperatureWarnings.isEmpty
@@ -32,18 +28,10 @@ struct ThermalView: View {
                               : "Temperature sensors answered, but every value was excluded from derived readings. See the filter details below.",
                               systemImage: "exclamationmark.triangle")
                 }
-                if !snapshot.temperatureWarnings.isEmpty {
-                    temperatureWarningsPanel
-                }
-            } else {
-                mapPanel
-                trendPanel
-                if !snapshot.temperatureWarnings.isEmpty {
-                    temperatureWarningsPanel
-                }
-                ForEach(snapshot.temperaturesByZone) { group in
-                    zonePanel(group)
-                }
+            }
+            if !snapshot.temperatureWarnings.isEmpty { temperatureWarningsPanel }
+            ForEach(snapshot.temperaturesByZone) { group in
+                zonePanel(group)
             }
             validationPanel
         }
@@ -186,38 +174,27 @@ struct ThermalView: View {
 
     private var mapPanel: some View {
         Panel("Heat map · schematic", systemImage: form == .tablet ? "ipad" : "iphone.gen3",
-              trailing: Text("\(snapshot.temperatures.count) sensors")) {
+              trailing: Text("\(liveTemperatureCount) live HID sensors")) {
             VStack(spacing: 12) {
-                if let hottest = snapshot.hottestSensor {
-                    // All three carry the name of the sensor they came from, and the
-                    // row is top-aligned. Only "Hottest" used to have that line, which
-                    // left it three rows tall next to two-row neighbours — and a
-                    // centred `HStack` pushed the shorter columns down, so none of the
-                    // captions or numbers lined up. Naming the source on all three is
-                    // also the more useful answer: the caption already says what the
-                    // reading is, so the raw name adds where it came from rather than
-                    // repeating it, and on this screen "which die is hottest right now"
-                    // is the whole question.
-                    MetricGroup(spacing: 10) {
-                        Metric(caption: "Hottest",
-                               value: unit.number(hottest.value),
-                               unit: unit.symbol,
-                               tint: .mwTemperature(hottest.value),
-                               footnote: sensorSource(hottest),
-                               size: 22)
-                        Metric(caption: "Battery",
-                               value: snapshot.batteryTemperature.map { unit.number($0) } ?? "—",
-                               unit: unit.symbol,
-                               tint: snapshot.batteryTemperature.map { Color.mwTemperature($0) } ?? .primary,
-                               footnote: batteryTemperatureSource,
-                               size: 22)
-                        Metric(caption: "Charge IC",
-                               value: snapshot.chargerTemperature.map { unit.number($0) } ?? "—",
-                               unit: unit.symbol,
-                               tint: snapshot.chargerTemperature.map { Color.mwTemperature($0) } ?? .primary,
-                               footnote: snapshot.hottestSensor(in: .charger).map(sensorSource),
-                               size: 22)
-                    }
+                MetricGroup(spacing: 10) {
+                    Metric(caption: "Hottest HID reading",
+                           value: snapshot.hottestSensor.map { unit.number($0.value) } ?? "—",
+                           unit: unit.symbol,
+                           tint: snapshot.hottestSensor.map { Color.mwTemperature($0.value) } ?? .primary,
+                           footnote: snapshot.hottestSensor.map(sensorSource),
+                           size: 22)
+                    Metric(caption: "Battery",
+                           value: snapshot.batteryTemperature.map { unit.number($0) } ?? "—",
+                           unit: unit.symbol,
+                           tint: snapshot.batteryTemperature.map { Color.mwTemperature($0) } ?? .primary,
+                           footnote: batteryTemperatureSource,
+                           size: 22)
+                    Metric(caption: "Charge IC",
+                           value: snapshot.chargerTemperature.map { unit.number($0) } ?? "—",
+                           unit: unit.symbol,
+                           tint: snapshot.chargerTemperature.map { Color.mwTemperature($0) } ?? .primary,
+                           footnote: snapshot.hottestSensor(in: .charger).map(sensorSource),
+                           size: 22)
                 }
                 DeviceHeatMap(readings: zoneReadings,
                               form: form,
@@ -243,8 +220,14 @@ struct ThermalView: View {
     }
 
     private var trendPanel: some View {
-        Panel("Hottest sensor, last 3 minutes", systemImage: "chart.line.uptrend.xyaxis") {
-            LiveTemperatureChart(samples: monitor.live, unit: unit)
+        Panel("Peak HID temperature, last 3 minutes", systemImage: "chart.line.uptrend.xyaxis") {
+            VStack(alignment: .leading, spacing: 6) {
+                LiveTemperatureChart(samples: monitor.live, unit: unit)
+                Text("Each point shows the highest live sensor reading at that moment. The sensor can change.")
+                    .font(.caption2)
+                    .foregroundStyle(Color.mwMuted)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
         }
     }
 
@@ -267,7 +250,7 @@ struct ThermalView: View {
     private var batteryTemperatureSource: Text? {
         if snapshot.registryTemperature != nil { return Text(verbatim: "IOPMPowerSource") }
         if snapshot.batteryTemperatureReadings.count > 1 {
-            return Text(verbatim: "median of \(snapshot.batteryTemperatureReadings.count) battery sensors")
+            return Text("Median of \(snapshot.batteryTemperatureReadings.count) battery sensors")
         }
         return snapshot.hottestSensor(in: .battery).map(sensorSource)
     }
@@ -296,7 +279,11 @@ struct ThermalView: View {
     private func zonePanel(_ group: ZoneTemperatures) -> some View {
         Panel(group.zone.title, systemImage: group.zone.symbol,
               trailing: group.representative.map { Text(verbatim: unit.reading($0)) }) {
-            VStack(spacing: 10) {
+            VStack(alignment: .leading, spacing: 10) {
+                if group.zone == .battery, snapshot.registryTemperature != nil {
+                    EmptyNote(text: "Battery summary uses IOPMPowerSource. HID readings are listed separately when available.",
+                              systemImage: "info.circle")
+                }
                 ForEach(group.readings) { reading in
                     let labels = sensorLabels(reading)
                     BarRow(title: labels.title,

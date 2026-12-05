@@ -240,9 +240,11 @@ struct DashboardView: View {
                                ? Text(verbatim: "coil voltage × current")
                                : Text(verbatim: "Charger VQ0u × IQ0u"),
                            size: 22)
-                    Metric(caption: "Into cell",
-                           value: snapshot.batteryWatts.map { Formatting.watts(max($0, 0)) } ?? "—",
-                           unit: "W", tint: .mwBattery, size: 22)
+                    Metric(caption: "Battery power",
+                           value: snapshot.batteryWatts.map(Formatting.watts) ?? "—",
+                           unit: "W",
+                           tint: (snapshot.batteryWatts ?? 0) < 0 ? .mwLoss : .mwBattery,
+                           footnote: Text("Positive: charging · Negative: discharging"), size: 22)
                 }
                 MetricGroup(spacing: 10) {
                     Metric(caption: "Load + loss",
