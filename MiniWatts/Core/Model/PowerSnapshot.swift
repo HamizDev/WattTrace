@@ -30,10 +30,8 @@ nonisolated struct ZoneTemperatures: Identifiable, Hashable {
     /// Every reading in the zone, hottest first, calibration constants last.
     let readings: [HIDSensors.Reading]
     /// The one number that stands for the zone — on the heat map and in the zone's
-    /// header. The hottest *live* reading, except in the battery zone, where it is
-    /// the median: the same figure `PowerSnapshot.batteryTemperature` gives, so the
-    /// map's battery pin and the Battery readout beside it cannot disagree. Nil when
-    /// the zone has nothing but calibration constants in it.
+    /// header. The hottest live reading, except in the battery zone, which uses
+    /// the same registry-first value as the dashboard. Nil for calibration-only zones.
     let representative: Double?
 
     var id: ThermalZone { zone }
@@ -85,6 +83,7 @@ nonisolated struct PowerSnapshot: @unchecked Sendable {
     let temperatureWarnings: [String]
     /// Live battery-zone readings used to calculate the representative battery
     /// temperature. Keeping every reading makes the aggregation visible in the UI.
+    let batteryTemperature: Double?
     let batteryTemperatureReadings: [HIDSensors.Reading]
 
     let usbInputVoltage: Double?
@@ -254,7 +253,11 @@ nonisolated struct PowerSnapshot: @unchecked Sendable {
             .filter(Self.isLiveTemperature)
             .sorted { $0.value < $1.value }
         batteryTemperatureReadings = batteryReadings
-        let batteryMedian = Self.median(batteryReadings.map(\.value))
+        let batteryRepresentative = Self.validRegistryTemperature(registry) ?? Self.median(batteryReadings.map(\.value))
+        batteryTemperature = batteryRepresentative
+        if batteryRepresentative != nil, grouped[.battery] == nil {
+            grouped[.battery] = []
+        }
         temperaturesByZone = grouped
             .map { zone, readings in
                 ZoneTemperatures(
@@ -268,7 +271,7 @@ nonisolated struct PowerSnapshot: @unchecked Sendable {
                         if leftLive != rightLive { return leftLive }
                         return left.value > right.value
                     },
-                    representative: zone == .battery ? batteryMedian : hottestByZone[zone]?.value
+                    representative: zone == .battery ? batteryRepresentative : hottestByZone[zone]?.value
                 )
             }
             .sorted { $0.zone.order < $1.zone.order }
@@ -370,8 +373,10 @@ nonisolated struct PowerSnapshot: @unchecked Sendable {
     /// Hundredths of a degree on every model checked — but a model that scales it
     /// differently would put a nonsense number on the Power tab, so it goes through
     /// the same plausibility check as the HID sensors.
-    var registryTemperature: Double? {
-        int("Temperature", in: registry)
+    var registryTemperature: Double? { Self.validRegistryTemperature(registry) }
+
+    private static func validRegistryTemperature(_ registry: [String: Any]) -> Double? {
+        Self.int("Temperature", in: registry)
             .map { Double($0) / 100 }
             .flatMap { HIDSensors.plausibleCelsius.contains($0) ? $0 : nil }
     }
@@ -552,9 +557,6 @@ nonisolated struct PowerSnapshot: @unchecked Sendable {
         return sorted[middle]
     }
 
-    var batteryTemperature: Double? {
-        registryTemperature ?? Self.median(batteryTemperatureReadings.map(\.value))
-    }
     var chargerTemperature: Double? { temperature(in: .charger) }
     var socTemperature: Double? { temperature(in: .soc) }
 

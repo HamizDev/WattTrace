@@ -1,6 +1,86 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%lld live HID sensors": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个实时 HID 传感器"
+          }
+        }
+      }
+    },
+    "Hottest HID reading": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最高 HID 温度"
+          }
+        }
+      }
+    },
+    "Peak HID temperature, last 3 minutes": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近 3 分钟最高 HID 温度"
+          }
+        }
+      }
+    },
+    "Each point shows the highest live sensor reading at that moment. The sensor can change.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每个点显示当时最高的实时温度，读数可能来自不同传感器。"
+          }
+        }
+      }
+    },
+    "Median of %lld battery sensors": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld 个电池传感器的中位数"
+          }
+        }
+      }
+    },
+    "Battery summary uses IOPMPowerSource. HID readings are listed separately when available.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电池概览使用 IOPMPowerSource 的读数。可读取的 HID 通道单独列出。"
+          }
+        }
+      }
+    },
+    "Positive: charging · Negative: discharging": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正值：充电 · 负值：放电"
+          }
+        }
+      }
+    },
+    "Battery power": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电池功率"
+          }
+        }
+      }
+    },
     "Active charging time": {
       "localizations": {
         "zh-Hans": {
