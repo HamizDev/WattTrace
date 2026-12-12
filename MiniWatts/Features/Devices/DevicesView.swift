@@ -37,6 +37,10 @@ struct DevicesView: View {
             VStack(spacing: 24) {
                 devicePanels {
                     thisPhonePanel
+                    PanelLink("Battery health", detail: "Import daily Analytics logs",
+                              systemImage: "battery.100", tint: .mwBattery) {
+                        BatteryHealthView()
+                    }
                     AppleWatchBatteryCard()
                     if groups.isEmpty && unmatchedAirPods.isEmpty {
                         noAccessoryReadingsPanel

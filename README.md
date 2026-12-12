@@ -100,3 +100,7 @@ and the app cannot promise uninterrupted one-second background sampling.
 
 WattTrace is independently maintained and derived from MiniWatts; it is not an official MiniWatts release.
 See [NOTICE](NOTICE) for upstream and third-party attribution.
+
+### Battery health (v0.0.12 development)
+
+Devices → Battery health imports user-selected daily Analytics files through Files. It reports available battery cycle count, capacity, reported health, Qmax, raw Ra and event indicators with the original log date. This is a historical log reader, not a real-time sensor or an authenticity test. No automatic system-log access or new signing entitlements are introduced. See [battery health import and limits](docs/BATTERY_HEALTH.md).

@@ -285,3 +285,7 @@ are reviewed and merged on dedicated integration branches, rather than replacing
 WattTrace with upstream or relying on the GitHub fork relationship.
 See [manual upstream synchronization](docs/UPSTREAM_SYNC.md). The pre-detachment
 PR descriptions and release notes are archived in [docs/archive](docs/archive/).
+
+### Battery health (v0.0.12 development)
+
+Devices → Battery health imports user-selected daily Analytics files through Files. It reports available battery cycle count, capacity, reported health, Qmax, raw Ra and event indicators with the original log date. This is a historical log reader, not a real-time sensor or an authenticity test. No automatic system-log access or new signing entitlements are introduced. See [battery health import and limits](docs/BATTERY_HEALTH.md).
