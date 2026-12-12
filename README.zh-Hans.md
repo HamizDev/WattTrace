@@ -1,97 +1,151 @@
-# WattTrace
+<p align="center">
+  <img src="MiniWatts/Assets.xcassets/AppIcon.appiconset/AppIcon-Light.png" width="112" alt="WattTrace 应用图标">
+</p>
 
-[English](README.md) · **简体中文**
+<h1 align="center">WattTrace</h1>
 
-WattTrace 是面向 iPhone / iPad 的充电及电池数据分析项目，
-基于 [ResistanceTo/MiniWatts](https://github.com/ResistanceTo/MiniWatts) 二次开发。
-遵循上游的 [Apache 2.0 LICENSE](LICENSE)，并保留 [NOTICE](NOTICE)。
-Xcode target 和源码目录暂时仍叫 `MiniWatts`，以便未来继续同步上游。
+<p align="center">
+  面向 iPhone / iPad 的实时充电监测、电池健康与历史数据分析工具。
+</p>
 
-> **开发测试 / 自签安装。** 底层传感器依赖 iOS 私有 API。
-> GitHub Actions 和 Xcode Cloud 可以用于编译与归档，但不能保证
-> App Store 或公开 TestFlight 分发。未签名 IPA 必须先签名才能安装。
+<p align="center">
+  <a href="https://github.com/HamizDev/WattTrace/releases"><strong>下载 IPA</strong></a> ·
+  <a href="https://github.com/HamizDev/WattTrace/actions/workflows/build.yml">构建记录</a> ·
+  <a href="README.md">English</a> ·
+  <a href="LICENSE">Apache-2.0</a>
+</p>
 
-## 当前开发进度
+WattTrace 基于 [MiniWatts](https://github.com/ResistanceTo/MiniWatts) 二次开发，
+是独立维护的个人开源工具，集成实时功率监测、发热分析、充电记录对比，
+并在 v0.0.12 开发版中加入基于 Apple Analytics 日志的电池健康分析。
 
-- 主分支：[`main`](https://github.com/HamizDev/WattTrace/tree/main)
-- 上游同步：按需检查并手动合并 MiniWatts，见 [同步流程](docs/UPSTREAM_SYNC.md)。
-- 最新已发布预览版：[v0.0.11](https://github.com/HamizDev/WattTrace/releases/tag/v0.0.11)；v0.0.12 开发中（IPA 版本由发布标签决定）。
-- 主 App Bundle ID：`com.hamizdev.WattTrace`
-- Widget Bundle ID：`com.hamizdev.WattTrace.Widget`
-- App Group：`group.com.hamizdev.WattTrace`
-- Xcode Cloud 共享 Scheme：`WattTrace`
+> **仅通过 GitHub 分发与自签安装。** 本项目使用 iOS 私有传感器 API，
+> 不以上架 App Store 为目标。IPA 未签名，安装前请使用自己的签名凭据。
 
-已同步上游 MiniWatts 到
-[`0b519fd`](https://github.com/ResistanceTo/MiniWatts/commit/0b519fda61dfd7b766d4be05fdaa2114f295d5e4)，
-包括 80% / 满电时间预测、摄氏度/华氏度显示、iPad 自适应布局、
-更严格的缺失功率与温度传感器处理、充电暂停状态的不确定性说明。
+## 下载及安装
 
-WattTrace 自己的改动包括：无线输入功率读不到时不再记录假的 0 W、
-保留有电池侧能量记录的短无线充电会话，以及按同时测得的输入/电池
-能量计算 History 的加权效率。
+| 渠道 | 版本 | 下载 |
+| --- | --- | --- |
+| 已发布预览版 | v0.0.11 | [Release / 未签名 IPA](https://github.com/HamizDev/WattTrace/releases/tag/v0.0.11) |
+| 电池健康开发版 | v0.0.12（尚未发布） | [已通过 CI 的测试包](https://github.com/HamizDev/WattTrace/actions/runs/49018704645/artifacts/16635229870) · [PR #14](https://github.com/HamizDev/WattTrace/pull/14) |
 
-## 构建及安装
+1. 从 Releases 下载未签名 IPA。开发测试版需登录 GitHub 下载 Actions 构建产物，
+   解压 ZIP 后获得 `WattTrace-unsigned.ipa`。
+2. 使用 LCSign 等自签工具及自己的签名凭据进行签名安装。
+3. 打开 WattTrace。体验新版电池健康功能，请安装开发测试版并进入 **设备 → 电池健康**。
 
-**GitHub Actions（Windows 也可以操作）**
+上述测试包对应提交 [9d2b101](https://github.com/HamizDev/WattTrace/commit/9d2b101ea1ee4cdda02c8665fe27248fc9189c3d)，
+已通过自动化回归测试、IPA 编译及许可证打包校验。
+未打标签的测试包使用 Xcode 工程版本，因此应用内可能不显示 0.0.12。
+编译通过不代表真机安装、签名兼容、传感器精度或日志兼容性已验证。
+Actions 构建产物有保留期限，链接失效时请查看 [最新构建记录](https://github.com/HamizDev/WattTrace/actions)。
 
-1. 打开 [Actions → Build](https://github.com/HamizDev/WattTrace/actions/workflows/build.yml)。
-2. 选择 **Run workflow**，分支 `main`。
-3. 编译成功后下载 unsigned IPA Artifact。
-4. 使用自己的 Apple 开发者签名后侧载安装。
+## 主要功能
 
-GitHub Actions 的 Artifact 已调整为 `WattTrace-unsigned-ipa`，
-其中包含 `WattTrace-unsigned.ipa`。Xcode 内部可执行文件仍叫
-`MiniWatts.app`，安装到手机后显示名称则是 WattTrace。
+| 模块 | 功能 |
+| --- | --- |
+| 实时功率 | 可用的 USB-C 输入及电池侧电压、电流、有符号功率；实时曲线、充电状态及 80%/满电时间估算。 |
+| 发热分析 | 电池与各部件温度、系统热压力、热力图、传感器覆盖及原始数据。 |
+| 充电器 | 可用的 USB-C PD 档位、协商功率上限及充电路径测量。 |
+| 历史分析 | 充电会话、5%/10% SOC 分段分析、会话对比、温度与功率关系、CSV/JSON 导出。 |
+| 设备诊断 | 配件可用电量、音频路由、标准蓝牙电池服务检查、iPhone 17 Pro Max 专项配置及系统监测。 |
+| 快捷查看 | 小组件、实时活动、悬浮窗、快捷指令实时读数。 |
+| Apple Watch | 内置伴侣 App，采集手表电量与充电状态，通过 WatchConnectivity 同步。 |
+| 电池健康（v0.0.12 开发版） | Analytics 日志解析、容量/循环/健康度趋势、寿命遥测、Ra、安全事件、本地历史及报告导出。 |
 
-**Xcode / Xcode Cloud（首次配置需 Mac）**
+支持深浅色主题及 iPhone/iPad 自适应布局。实时传感器和导入的历史日志保持独立。
 
-打开 `MiniWatts.xcodeproj`，选择共享 Scheme `WattTrace`，
-给主 App、WidgetExtension 和 WattTraceWatch 选择开发者 Team，使用自动签名，
-检查主 App 与 Widget 的 App Group 一致。详细见 [XCODE_CLOUD.md](XCODE_CLOUD.md)。
-需要 Xcode 26 或更新版本；部署目标为 iOS/iPadOS 17+。
+## 电池健康 · v0.0.12 开发版
 
-新增 watchOS 11+ 配套应用，嵌入 iPhone App。使用公开 WatchKit 接口采集手表电量与充电状态，经 WatchConnectivity 发送数据，在手机 Devices → Apple Watch 查看。详见 [手表安装与限制](docs/WATCH_COMPANION.md)。尚需实机签名、安装和配对测试；普通侧载工具未必支持手表 App。
+入口：**设备 → 电池健康**。
 
-## 功能与限制
+- 日志健康度、循环次数、设计容量、NCC、原始最大容量、FCC、Qmax、容量比率及容量差值。
+- 满充容量、原始容量、健康度、循环次数及每日电量区间趋势。
+- 加权 Ra 与可用内阻表；寿命电压/电流极值、温度及累计工作时长原值、ChemID、固件编码。
+- 生产周编码、序列变化、意外关机、安全事件计数及字段覆盖率；不直接作为原装或安全判定依据。
+- 系统注册表的可选实时读数，与每日历史数据分开展示。
+- 本地日期归档、去重、同日无冲突字段补全、选定原始字段复制及 CSV/JSON 导出。
 
-设备页新增被动音频路由与手动标准蓝牙电池服务诊断。AirPods 4 的标准电量接口仍需实机确认，详见 [配件诊断](docs/ACCESSORY_DIAGNOSTICS.md)。使用新版 WattTrace 深浅色 iOS 图标与手表图标。
+### 三种导入方式
 
-已完成充电记录支持导出 CSV / JSON 到“文件”。[导出格式说明](docs/EXPORT_SCHEMA.md) 包含单位、外置功率计对齐及历史数据限制。
+| 方式 | 操作 |
+| --- | --- |
+| 手动导入 | 在「设置 → 隐私与安全性 → 分析与改进 → 分析数据」将 Analytics 日志保存到文件；进入 WattTrace 选择导入分析日志。 |
+| 分享菜单 | 在快捷指令中一次性创建接收文件的分享快捷指令，添加 WattTrace 的「导入电池分析日志」操作，并传入快捷指令输入；以后从日志分享菜单调用。 |
+| 授权文件夹 | 选择保存日志的 Files 文件夹；打开电池健康页时自动刷新其中最新的 45 份匹配日志，也可手动刷新。 |
 
-**iPhone 17 Pro Max 专项适配：**识别 `iPhone18,2`，支持实体 SIM / 纯 eSIM
-两种电池能量预设，并在设备页提供实时传感器兼容性检查。
-[机型说明与实机验证清单](docs/DEVICE_COMPATIBILITY.md)。
+如没有日志，必要时开启「共享 iPhone 分析」并等待每日分析报告生成。
+请仅导入同一台设备的日志；切换设备前解除目录关联并清空历史，
+应用无法验证日志所属设备。
 
+当前不包含 hotd0g，也不会自动访问受保护的系统日志目录。
+分享菜单需要一次性配置，普通文件导入始终可用。
+仅归档选定的数值字段及日志日期，不持久保存或上传原始日志；
+可选的目录书签独立保存，可随时解除关联。
 
-可以显示受支持的 USB-C 输入电压/电流、电池侧功率、
-充电历史、PD 协议档位、温度传感器、iOS 发热状态及电量变化率估算。
-上游的充满时间预测根据最近的电量百分比变化计算，**不代表系统保证的时间**。
+[电池健康使用说明与字段口径](docs/BATTERY_HEALTH.md)
 
-USB-C 输入功率测的是手机端电源轨，不是墙插输入；
-充电器标称瓦数是协商上限，不是实时实际功率。
-输入功率减去电池侧功率，包含手机自身负载和充电路径损耗，
-**不能直接称为“发热瓦数”**。
+## 兼容性与测量限制
 
-MagSafe 可能只暴露线圈电压，没有对应的输入电流。
-这种情况下输入功率、输入能量、相关效率应该显示未知，而不是 0。
-可疑的温度哨兵值不会参与派生温度计算，但仍可在 Raw Data 中查看。
+- 系统部署目标：iOS/iPadOS 17.0+、watchOS 11.0+。
+- iPhone 17 Pro Max（iPhone18,2）支持实体 SIM / 纯 eSIM 电池能量预设和历史温度样本回归测试，但不代表所有传感器已完成校准。[机型验证说明](docs/DEVICE_COMPATIBILITY.md)。
+- USB-C 输入功率指手机端电源轨测量，不是墙插功率；PD 协商功率是上限，不是实际功耗。
+- 输入功率减电池侧功率包含系统自身负载和充电路径损耗，不能直接作为发热功率。
+- MagSafe 可能缺失输入电流；无法测量的输入功率、能量及效率不显示为 0。
+- 电池健康日志是历史汇总，并非实时采样；温度、累计时长及 Ra 的部分原始单位仍需真机核实，缺失字段保持未知，不将独立电压/电流极值相乘伪装为实测峰值功率。
+- AirPods 4 等配件电量依赖系统实际返回的记录；看到音频设备不代表可以读取其电量。
+- 小组件、实时活动和手表数据同步受系统控制，不保证持续后台采样，也不保证普通侧载工具可以安装内置 Watch App。
 
-现有注册表中的电池容量和循环次数为可选读数，受沙盒和系统版本限制，
-真机可能无法提供。导入 Analytics 日志是历史数据，不代替实时读数。
-配件电量取决于系统实际返回的记录。小组件及实时活动的刷新由 iOS 控制，不保证后台持续每秒采样。
+## 源码构建
 
-## 项目说明与署名
+需要 macOS、Xcode 26 或更新版本，以及 Swift 6.2 或更新版本。
 
-- [WATTTRACE.md](WATTTRACE.md)：WattTrace 改动及上游同步记录
-- [XCODE_CLOUD.md](XCODE_CLOUD.md)：云端构建、签名流程
-- [上游工程笔记](CLAUDE.md)：传感器与 Swift 实现
-- [MiniWatts 原项目](https://github.com/ResistanceTo/MiniWatts)
+~~~bash
+git clone https://github.com/HamizDev/WattTrace.git
+cd WattTrace
+bash scripts/test-soc-analysis.sh
+bash scripts/test-thermal-replay.sh
+./scripts/build-ipa.sh
+~~~
 
-WattTrace 基于 MiniWatts 二次开发并独立维护，并非 MiniWatts 官方发布版本。
-上游与第三方版权及授权信息保留于 [NOTICE](NOTICE)。
+默认生成 `build/export/WattTrace-unsigned.ipa`。
+也可以打开 [Actions → Build](https://github.com/HamizDev/WattTrace/actions/workflows/build.yml)，
+选择分支手动构建；PR 和发布标签也会触发 CI。
+本地 Xcode 签名请打开 `MiniWatts.xcodeproj`，选择共享 WattTrace Scheme，
+为主 App、小组件、Watch 配置自己的开发者 Team。
 
-### 电池健康（v0.0.12 开发中）
+| 目标 | 标识符 |
+| --- | --- |
+| iPhone/iPad | `com.hamizdev.WattTrace` |
+| Widget | `com.hamizdev.WattTrace.Widget` |
+| Watch | `com.hamizdev.WattTrace.watchkitapp` |
+| App Group | `group.com.hamizdev.WattTrace` |
 
-设备 → 电池健康：通过文件选择器导入每日 Analytics 日志，查看循环次数、容量、日志健康度、Qmax、Ra 原值及事件指标。读数来自日志日期，并非实时传感器。包含寿命遥测、安全事件计数、容量/健康度/循环次数/电量区间趋势、CSV/JSON 导出及用户授权文件夹刷新。未加入自动访问受保护系统日志或新的签名权限。详见 [导入说明与限制](docs/BATTERY_HEALTH.md)。
+Xcode 内部 target 与源码目录保留 MiniWatts 命名，以便后续同步上游。
+主分支为 main，上游更新采用人工审查、手动合并方式。
+[Xcode Cloud 配置](XCODE_CLOUD.md) · [上游同步流程](docs/UPSTREAM_SYNC.md)。
 
-可在「快捷指令」中一次性配置接收文件的快捷指令，添加 WattTrace 的「导入电池分析日志」操作，之后从分析日志的分享菜单调用。现有系统注册表的可选电池读数单独展示，不与每日历史混合。设置 → 关于 → 开源许可证 可离线查看完整 LICENSE 和 NOTICE，BattLab 作为功能参考项目署名。详见 [电池健康指南](docs/BATTERY_HEALTH.md)。
+## 项目文档
+
+| 文档 | 内容 |
+| --- | --- |
+| [电池健康](docs/BATTERY_HEALTH.md) | 导入方式、字段口径、隐私及验证 |
+| [设备兼容性](docs/DEVICE_COMPATIBILITY.md) | iPhone 17 Pro Max 与传感器验证 |
+| [导出格式](docs/EXPORT_SCHEMA.md) | 充电记录字段、单位及历史限制 |
+| [配件诊断](docs/ACCESSORY_DIAGNOSTICS.md) | 蓝牙与 AirPods 可见性 |
+| [Apple Watch](docs/WATCH_COMPANION.md) | 安装、签名及同步限制 |
+| [开发记录](WATTTRACE.md) | WattTrace 独立改动 |
+| [工程笔记](CLAUDE.md) | 上游传感器实现说明 |
+
+## 开源许可证与致谢
+
+WattTrace 遵循 [Apache License 2.0](LICENSE)，原始版权及第三方授权保留于 [NOTICE](NOTICE)。
+
+- [MiniWatts](https://github.com/ResistanceTo/MiniWatts)：上游原项目，Apache-2.0。
+- [ChargeSpeed](https://github.com/gregsramblings/ios-charging-monitor)：上游已引入的传感器实现，MIT。
+- [Batsie](https://github.com/leptos-null/Batsie)：接口参考，未引入源码。
+- [BattLab](https://github.com/huami1314/BattLab)：电池健康功能参考，GPL-3.0，未引入源码。
+
+v0.0.12 开发版已在应用中内置完整 LICENSE / NOTICE，
+可从 **设置 → 关于 → 开源许可证** 离线查看。
+WattTrace 为独立维护项目，并非 MiniWatts 或 BattLab 官方版本。

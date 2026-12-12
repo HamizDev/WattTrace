@@ -1,115 +1,176 @@
-# WattTrace
+<p align="center">
+  <img src="MiniWatts/Assets.xcassets/AppIcon.appiconset/AppIcon-Light.png" width="112" alt="WattTrace app icon">
+</p>
 
-**English** · [简体中文](README.zh-Hans.md)
+<h1 align="center">WattTrace</h1>
 
-WattTrace is a charging and battery telemetry project for iPhone and iPad,
-derived from [ResistanceTo/MiniWatts](https://github.com/ResistanceTo/MiniWatts).
-It retains the upstream [Apache 2.0 LICENSE](LICENSE) and [NOTICE](NOTICE).
-The `MiniWatts` Xcode target and source folder names remain internal so that
-upstream changes can still be merged.
+<p align="center">
+  Real-time charging telemetry, battery health and historical analysis for iPhone and iPad.
+</p>
 
-> **Development / sideload only.** The sensor backend calls private iOS APIs.
-> Xcode Cloud / GitHub Actions can compile and archive the project; an
-> App Store or public TestFlight release must not be assumed possible.
-> An unsigned IPA still needs appropriate signing before it can run on a device.
+<p align="center">
+  <a href="https://github.com/HamizDev/WattTrace/releases"><strong>Releases</strong></a> ·
+  <a href="https://github.com/HamizDev/WattTrace/actions/workflows/build.yml">Builds</a> ·
+  <a href="README.zh-Hans.md">简体中文</a> ·
+  <a href="LICENSE">Apache-2.0</a>
+</p>
 
-## Current work
+WattTrace is an independently maintained, personal open-source utility derived from
+[MiniWatts](https://github.com/ResistanceTo/MiniWatts). It combines live power
+and thermal measurements with charging-session analysis and, in v0.0.12
+development builds, battery health history from Apple Analytics logs.
 
-- Primary branch: [`main`](https://github.com/HamizDev/WattTrace/tree/main)
-- Upstream integration: manual, reviewed merges from MiniWatts; see [upstream sync](docs/UPSTREAM_SYNC.md).
-- Latest published preview: [v0.0.11](https://github.com/HamizDev/WattTrace/releases/tag/v0.0.11); v0.0.12 is in development (release tags determine IPA versions).
-- App bundle: `com.hamizdev.WattTrace`
-- Widget bundle: `com.hamizdev.WattTrace.Widget`
-- App Group: `group.com.hamizdev.WattTrace`
-- Shared Xcode Cloud scheme: `WattTrace`
+> **GitHub distribution and sideloading only.** WattTrace uses private iOS
+> sensor APIs and is not intended for App Store distribution. The IPA is
+> unsigned; sign it with your own credentials before installing.
 
-WattTrace incorporates upstream MiniWatts changes through
-[`0b519fd`](https://github.com/ResistanceTo/MiniWatts/commit/0b519fda61dfd7b766d4be05fdaa2114f295d5e4),
-including the 80%/100% charge forecast, °C/°F selection, iPad layout, more
-reliable power-rail/temperature handling, and charge-hold uncertainty.
+## Download and install
 
-WattTrace-specific changes include honest wireless history (unmeasured input
-power is not 0 W), preserving short battery-only wireless sessions, and
-energy-weighted History charge-path efficiency calculated from *paired* rails.
+| Channel | Version | Download |
+| --- | --- | --- |
+| Published preview | v0.0.11 | [Release and unsigned IPA](https://github.com/HamizDev/WattTrace/releases/tag/v0.0.11) |
+| Battery health development | v0.0.12 (unreleased) | [Verified test build](https://github.com/HamizDev/WattTrace/actions/runs/49018704645/artifacts/16635229870) · [PR #14](https://github.com/HamizDev/WattTrace/pull/14) |
 
-## Build and install
+1. Download the unsigned IPA from Releases. For the development build, sign
+   in to GitHub, download the Actions artifact and extract the ZIP to obtain
+   `WattTrace-unsigned.ipa`.
+2. Sign and install using your preferred sideloading tool, such as LCSign,
+   with your own signing credentials.
+3. Launch WattTrace. For the new battery-health module, install the development
+   build and open **Devices → Battery health**.
 
-**GitHub Actions (from Windows or macOS)**
+The development artifact is from commit [9d2b101](https://github.com/HamizDev/WattTrace/commit/9d2b101ea1ee4cdda02c8665fe27248fc9189c3d).
+Its automated regression tests, IPA build and license packaging checks passed.
+An untagged build uses the Xcode project version, so its in-app version may not
+say 0.0.12. A successful build does not establish successful device installation,
+signing, sensor accuracy or real-device log compatibility. Actions artifacts
+expire; see [current builds](https://github.com/HamizDev/WattTrace/actions)
+if the linked artifact is no longer available.
 
-1. Open [Actions → Build](https://github.com/HamizDev/WattTrace/actions/workflows/build.yml).
-2. Choose **Run workflow**, branch `main`.
-3. Download the unsigned IPA artifact after the run succeeds.
-4. Sign the IPA with your own Apple developer credentials to sideload it.
+## Features
 
-The workflow now publishes `WattTrace-unsigned-ipa`, containing
-`WattTrace-unsigned.ipa`. The internal Xcode executable remains
-`MiniWatts.app`, but the installed App displays as WattTrace.
+| Area | Capabilities |
+| --- | --- |
+| Live power | Available USB-C input and battery-rail voltage, current and signed power; live charts, charge state and estimated time to 80%/100%. |
+| Thermal | Battery and component temperature, system thermal pressure, heat map, sensor coverage and raw diagnostics. |
+| Adapter | Available USB-C PD profiles, negotiated ceiling and charging-path measurements. |
+| History | Charge sessions, 5%/10% SOC bands, matched session comparison, thermal-power analysis, CSV/JSON exports. |
+| Devices | Optional accessory readings, audio routes, standard Bluetooth Battery Service diagnostics, iPhone 17 Pro Max profile and system monitor. |
+| Glances | Widgets, Live Activities, floating meter and Shortcuts live-reading action. |
+| Apple Watch | Embedded companion app for watch battery level and charging state, synchronized via WatchConnectivity. |
+| Battery health (v0.0.12 development) | Analytics log import, capacity/cycle/health trends, lifetime telemetry, Ra fields, safety counters, local history and report export. |
 
-**Xcode / Xcode Cloud (macOS setup)**
+Supports light/dark appearance and adaptive iPhone/iPad layouts. The existing
+real-time measurement pipeline remains separate from imported daily reports.
 
-Open `MiniWatts.xcodeproj`, select the `WattTrace` shared scheme, and set your
-Apple Developer Team on the app, WidgetExtension and WattTraceWatch targets
-with automatic signing. Verify the iPhone app and widget App Group matches the value above. For first-time cloud
-configuration, see [XCODE_CLOUD.md](XCODE_CLOUD.md). Build with Xcode 26+;
-iOS/iPadOS 17+ is the deployment target.
+## Battery health — v0.0.12 development
 
-A watchOS 11+ companion is embedded in the iPhone app. It monitors the Watch's
-battery percentage and charging state using public WatchKit APIs, and transfers
-bounded observations via WatchConnectivity. Open Devices → Apple Watch on iPhone.
-See [Watch companion setup and limitations](docs/WATCH_COMPANION.md). Real-device
-installation and pairing must still be verified; generic sideload tools may not
-install or correctly re-sign the embedded Watch app.
+Open **Devices → Battery health**.
 
-## Measurements and limits
+- Reported health percentage, cycle count, design capacity, NCC, raw maximum
+  capacity, FCC, Qmax, capacity ratios and capacity difference.
+- Capacity, reported health, cycle-count and daily charge-range history.
+- Weighted Ra and available Ra table entries; reported lifetime voltage/current
+  extrema, raw temperature and operating-time fields, ChemID and firmware.
+- Manufacturing-week code, serial-change and unexpected-power-off indicators,
+  safety-event counters and their coverage. These are not authenticity verdicts.
+- Optional live registry readings, kept separate from historical observations.
+- Local, dated history with deduplication and nonconflicting same-day enrichment;
+  selected raw-field copying and CSV/JSON export.
 
-The Devices page includes passive audio route information and a manual, bounded standard Bluetooth Battery Service check. AirPods 4 may not expose a readable Battery Service. See [accessory diagnostics](docs/ACCESSORY_DIAGNOSTICS.md). The new WattTrace light/dark iOS icons and watchOS icon use the approved opaque 1024×1024 artwork.
+### Import options
 
-Completed sessions can be exported to Files as CSV or versioned JSON. See [the export schema](docs/EXPORT_SCHEMA.md) for meter alignment, units and legacy data limitations.
+| Method | How it works |
+| --- | --- |
+| Files | In iOS Settings → Privacy & Security → Analytics & Improvements → Analytics Data, save a daily Analytics log to Files. In WattTrace, tap Import Analytics logs. |
+| Share sheet | Once in Shortcuts, create a shortcut that accepts Files from the share sheet, add WattTrace's Import Battery Analytics action and pass Shortcut Input. Then share a log to that shortcut. |
+| Authorized folder | Choose a Files folder containing saved Analytics logs. Opening the battery-health page refreshes up to the newest 45 matching files; a manual refresh is also available. |
 
-**iPhone 17 Pro Max:** a dedicated `iPhone18,2` profile adds separate
-physical-SIM/eSIM battery reference presets and a live Device compatibility
-screen. See [device notes and validation matrix](docs/DEVICE_COMPATIBILITY.md).
+Enable Share iPhone Analytics if necessary and wait for a daily report to
+be generated. Import logs from one device only; the app cannot authenticate
+their origin. Disconnect the folder and clear history before changing devices.
 
+The module does **not** automatically collect protected system logs or include
+hotd0g. Share-sheet setup is optional; manual import remains available.
+Only selected numeric fields and their dates are archived. Original logs are
+not persisted by WattTrace or uploaded. The optional folder bookmark is stored
+separately and can be disconnected.
 
-WattTrace reports available USB-C input voltage/current and battery-rail
-power, charge sessions, adapter PD profiles, temperature sensors, iOS thermal
-state, and an estimated rate derived from battery percentage changes.
-The upstream charge forecast is inferred from recent SOC transitions and is
-**not** a guaranteed completion time.
+[Battery health guide and measurement definitions](docs/BATTERY_HEALTH.md)
 
-The input-side USB-C figure measures the phone-side rail, not the wall
-socket. A charger's rated power is a negotiated ceiling, not the current draw.
-Input minus cell power includes device consumption and charging-path losses:
-**it is not a direct measurement of heat**.
+## Compatibility and measurement limits
 
-MagSafe may expose a coil voltage but no matching input-current sensor.
-In that case input power, input energy and input-derived efficiency are
-unavailable rather than 0. Thermal channels with known sentinel behaviour are
-excluded from *derived* measurements while remaining visible in Raw Data.
+- Deployment targets: iOS/iPadOS 17.0+, watchOS 11.0+.
+- iPhone 17 Pro Max (iPhone18,2): separate SIM-tray/eSIM energy presets and
+  real-device historical thermal-sample regression tests. This is not complete
+  sensor calibration. [Device validation notes](docs/DEVICE_COMPATIBILITY.md).
+- USB-C input watts refer to the phone-side rail, not the wall socket.
+  Negotiated PD power is a ceiling, not measured consumption.
+- Input power minus cell power includes device load and path losses, not heat alone.
+- MagSafe may lack an input-current reading. Unknown input watts, energy and
+  efficiency are not replaced with zero.
+- Battery health logs are historical, not continuous live measurements. Raw
+  temperature, operating-time and Ra units require model-specific validation.
+  Missing fields stay unknown; independent voltage/current maxima are not
+  combined into a supposed measured peak wattage.
+- AirPods 4 and other accessory battery levels depend on actual OS-provided
+  records. Audio visibility does not prove battery access.
+- Widget, Live Activity and Watch delivery are controlled by iOS/watchOS;
+  uninterrupted background sampling and Watch sideload installation are not
+  guaranteed.
 
-Battery capacity and cycle values from the existing registry are optional,
-and often unavailable on sandboxed physical devices. Imported Analytics
-reports are historical, not a live sensor substitute. Paired-device battery
-levels depend on actual OS-provided records. iOS controls widget/Live Activity refresh,
-and the app cannot promise uninterrupted one-second background sampling.
+## Build from source
 
-## Project notes and attribution
+Use macOS with Xcode 26 or newer and Swift 6.2 or newer.
 
-- [WATTTRACE.md](WATTTRACE.md): fork-specific changes and upstream-sync notes
-- [XCODE_CLOUD.md](XCODE_CLOUD.md): CI and signing setup
-- [Upstream engineering notes](CLAUDE.md): sensor and Swift implementation notes
-- [Upstream MiniWatts](https://github.com/ResistanceTo/MiniWatts): original project
+~~~bash
+git clone https://github.com/HamizDev/WattTrace.git
+cd WattTrace
+bash scripts/test-soc-analysis.sh
+bash scripts/test-thermal-replay.sh
+./scripts/build-ipa.sh
+~~~
 
-WattTrace is independently maintained and derived from MiniWatts; it is not an official MiniWatts release.
-See [NOTICE](NOTICE) for upstream and third-party attribution.
+The default build creates an unsigned IPA at
+`build/export/WattTrace-unsigned.ipa`. To build in the cloud, open
+[Actions → Build](https://github.com/HamizDev/WattTrace/actions/workflows/build.yml),
+choose the branch and run the workflow. PR checks and release tags also trigger
+CI. For Xcode signing, open `MiniWatts.xcodeproj`, use the shared WattTrace
+scheme and configure the app, widget and Watch targets with your own team.
 
-### Battery health (v0.0.12 development)
+| Target | Identifier |
+| --- | --- |
+| iPhone/iPad | `com.hamizdev.WattTrace` |
+| Widget | `com.hamizdev.WattTrace.Widget` |
+| Watch | `com.hamizdev.WattTrace.watchkitapp` |
+| App Group | `group.com.hamizdev.WattTrace` |
 
-Devices → Battery health imports user-selected daily Analytics files through Files. It reports available battery cycle count, capacity, reported health, Qmax, raw Ra and event indicators with the original log date. This is a historical log reader, not a real-time sensor or an authenticity test. Includes lifetime telemetry, safety counters, capacity/health/cycle/SOC trends, CSV/JSON export and opt-in refresh of a user-selected Files folder. No automatic protected system-log access or new signing entitlements are introduced. See [battery health import and limits](docs/BATTERY_HEALTH.md).
+Internal Xcode target and source directory names remain MiniWatts to simplify
+reviewed upstream integration. The primary branch is main; upstream changes are
+merged manually. [Xcode Cloud](XCODE_CLOUD.md) · [Upstream sync](docs/UPSTREAM_SYNC.md).
 
-Optional share-sheet import uses a user-created Apple Shortcut receiving Files
-and the WattTrace **Import Battery Analytics** action. The app can also show
-optional existing registry battery readings separately from imported daily
-reports. Full license text and notices are bundled in the app under Settings →
-About → Open-source licenses. BattLab is credited in NOTICE as a feature
-reference, not an incorporated dependency. See [battery health guide](docs/BATTERY_HEALTH.md).
+## Documentation
+
+| Guide | Contents |
+| --- | --- |
+| [Battery health](docs/BATTERY_HEALTH.md) | Import, field definitions, privacy and validation |
+| [Device compatibility](docs/DEVICE_COMPATIBILITY.md) | iPhone 17 Pro Max and sensor validation |
+| [Export schema](docs/EXPORT_SCHEMA.md) | Charging data, units and historical limitations |
+| [Accessory diagnostics](docs/ACCESSORY_DIAGNOSTICS.md) | Bluetooth and AirPods visibility |
+| [Apple Watch companion](docs/WATCH_COMPANION.md) | Setup, signing and delivery limits |
+| [Development notes](WATTTRACE.md) | WattTrace-specific changes |
+| [Engineering notes](CLAUDE.md) | Upstream sensor implementation notes |
+
+## License and acknowledgements
+
+WattTrace is licensed under the [Apache License 2.0](LICENSE). Original
+copyright and third-party notices are preserved in [NOTICE](NOTICE).
+
+- [MiniWatts](https://github.com/ResistanceTo/MiniWatts) — original project, Apache-2.0.
+- [ChargeSpeed](https://github.com/gregsramblings/ios-charging-monitor) — incorporated upstream sensor work, MIT.
+- [Batsie](https://github.com/leptos-null/Batsie) — interface reference only.
+- [BattLab](https://github.com/huami1314/BattLab) — battery-health feature reference, GPL-3.0; no source incorporated.
+
+The v0.0.12 development build bundles the full LICENSE and NOTICE and exposes
+them under **Settings → About → Open-source licenses**. WattTrace is not an
+official MiniWatts or BattLab release.
