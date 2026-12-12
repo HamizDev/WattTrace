@@ -103,6 +103,11 @@ struct SettingsView: View {
             Link(destination: Self.repository) {
                 Label("Free and open source", systemImage: "arrow.up.right.square")
             }
+            NavigationLink {
+                WattTraceLicensesView()
+            } label: {
+                Label("Open-source licenses", systemImage: "doc.text")
+            }
         } header: {
             Text("About")
         } footer: {

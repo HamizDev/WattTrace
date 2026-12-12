@@ -1,6 +1,316 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Import Battery Analytics": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入电池分析日志"
+          }
+        }
+      }
+    },
+    "Imports an Analytics file you explicitly share into WattTrace's local battery history. Use only logs from your own selected device.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将你主动分享的 Analytics 文件导入 WattTrace 本地电池历史。请仅导入所选同一设备的日志。"
+          }
+        }
+      }
+    },
+    "Analytics log": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "分析日志"
+          }
+        }
+      }
+    },
+    "Import %@ into battery history": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将 %@ 导入电池历史"
+          }
+        }
+      }
+    },
+    "Battery log imported: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电池日志已导入：%@"
+          }
+        }
+      }
+    },
+    "Battery log updated: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电池日志已补全：%@"
+          }
+        }
+      }
+    },
+    "Battery log already imported: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电池日志已经导入：%@"
+          }
+        }
+      }
+    },
+    "Conflicting battery log skipped: %@": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已跳过冲突电池日志：%@"
+          }
+        }
+      }
+    },
+    "Battery history is full. Clear it before importing more dates.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电池历史已满，请清空后再导入更多日期。"
+          }
+        }
+      }
+    },
+    "Could not import the battery log. Select a dated Analytics file under 32 MiB and make sure local history is readable.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法导入电池日志。请选择不超过 32 MiB 的有日期 Analytics 文件，并确认本地历史可读取。"
+          }
+        }
+      }
+    },
+    "Reload saved battery history": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "重新加载已保存的电池历史"
+          }
+        }
+      }
+    },
+    "Import from the share sheet": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通过分享菜单导入"
+          }
+        }
+      }
+    },
+    "Current registry readings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前系统注册表读数"
+          }
+        }
+      }
+    },
+    "Registry maximum capacity": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "注册表最大容量"
+          }
+        }
+      }
+    },
+    "Registry capacity relative to design": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "注册表容量相对设计值"
+          }
+        }
+      }
+    },
+    "These optional IOPMPowerSource readings use the existing live snapshot, not the imported log. The capacity ratio is not Apple's reported health percentage. A dash means the registry did not supply a usable value.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这些可选 IOPMPowerSource 读数来自已有实时快照，并非导入日志。容量比率不是 Apple 报告的健康度；横线表示注册表未提供可用值。"
+          }
+        }
+      }
+    },
+    "One-time Shortcuts setup": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首次配置快捷指令"
+          }
+        }
+      }
+    },
+    "Create a shortcut in Apple's Shortcuts app and enable Show in Share Sheet in its details.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 Apple「快捷指令」中创建快捷指令，并在详情中启用「在共享表单中显示」。"
+          }
+        }
+      }
+    },
+    "Set the shortcut to receive Files. Add WattTrace's Import Battery Analytics action and pass Shortcut Input to its Analytics log parameter.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将快捷指令设置为接收文件，添加 WattTrace 的「导入电池分析日志」操作，并将「快捷指令输入」传给分析日志参数。"
+          }
+        }
+      }
+    },
+    "Optionally add Show Result after the import action to display the import status.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可在导入操作后添加「显示结果」，查看导入状态。"
+          }
+        }
+      }
+    },
+    "Import a daily report": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入每日报告"
+          }
+        }
+      }
+    },
+    "Open an Analytics log in Settings → Privacy & Security → Analytics & Improvements → Analytics Data. Tap Share and choose your shortcut.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "打开「设置 → 隐私与安全性 → 分析与改进 → 分析数据」中的 Analytics 日志，点击分享并选择你的快捷指令。"
+          }
+        }
+      }
+    },
+    "Return to WattTrace → Devices → Battery health. Tap Reload saved battery history if the report is not shown yet.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "返回 WattTrace → 设备 → 电池健康。如果尚未显示新报告，请点击「重新加载已保存的电池历史」。"
+          }
+        }
+      }
+    },
+    "Import limits": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "导入限制"
+          }
+        }
+      }
+    },
+    "The shortcut receives only the file you explicitly share. It does not read protected system logs. If iOS does not offer the shortcut or passes unsupported input, save the file to Files and use the normal importer.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "快捷指令仅接收你主动分享的文件，不读取受保护系统日志。若 iOS 未显示快捷指令或传递不支持的内容，请保存到文件并使用普通导入。"
+          }
+        }
+      }
+    },
+    "Open-source licenses": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "开源许可证"
+          }
+        }
+      }
+    },
+    "Source code · GitHub": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "源码 · GitHub"
+          }
+        }
+      }
+    },
+    "Copyright and third-party notices": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "版权与第三方声明"
+          }
+        }
+      }
+    },
+    "Acknowledgements": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "致谢"
+          }
+        }
+      }
+    },
+    "BattLab and Batsie are references only; no source from them is included. WattTrace's battery-health implementation does not include hotd0g.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "BattLab 与 Batsie 仅作为参考，未引入其源码。WattTrace 电池健康实现不包含 hotd0g。"
+          }
+        }
+      }
+    },
+    "License text is unavailable in this build. See LICENSE and NOTICE on GitHub.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "此构建中无法读取许可证文本，请查看 GitHub 上的 LICENSE 与 NOTICE。"
+          }
+        }
+      }
+    },
     "Days enriched with more fields": {
       "localizations": {
         "zh-Hans": {

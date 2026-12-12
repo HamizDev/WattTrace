@@ -289,3 +289,10 @@ PR descriptions and release notes are archived in [docs/archive](docs/archive/).
 ### Battery health (v0.0.12 development)
 
 Devices → Battery health imports user-selected daily Analytics files through Files. It reports available battery cycle count, capacity, reported health, Qmax, raw Ra and event indicators with the original log date. This is a historical log reader, not a real-time sensor or an authenticity test. Includes lifetime telemetry, safety counters, capacity/health/cycle/SOC trends, CSV/JSON export and opt-in refresh of a user-selected Files folder. No automatic protected system-log access or new signing entitlements are introduced. See [battery health import and limits](docs/BATTERY_HEALTH.md).
+
+Optional share-sheet import uses a user-created Apple Shortcut receiving Files
+and the WattTrace **Import Battery Analytics** action. The app can also show
+optional existing registry battery readings separately from imported daily
+reports. Full license text and notices are bundled in the app under Settings →
+About → Open-source licenses. BattLab is credited in NOTICE as a feature
+reference, not an incorporated dependency. See [battery health guide](docs/BATTERY_HEALTH.md).

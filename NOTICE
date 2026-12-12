@@ -47,3 +47,25 @@ interface rather than guesswork, and two details of loading BatteryCenter from
 a sandboxed app — using NSBundle rather than dlopen, and prefixing the path
 with DYLD_ROOT_PATH so the same code works in the simulator — were learned
 from reading Batsie. No source from that project is reproduced here.
+
+================================================================================
+WattTrace — Apache License 2.0
+https://github.com/HamizDev/WattTrace
+================================================================================
+
+Independently maintained derivative of MiniWatts. Original WattTrace changes,
+including the Analytics battery-health parser, archive, charts and import
+actions, are distributed under the repository's Apache License 2.0.
+The original MiniWatts copyright and third-party notices above are retained.
+See LICENSE for the complete license text.
+
+================================================================================
+BattLab — feature reference only, no code incorporated
+https://github.com/huami1314/BattLab
+================================================================================
+
+BattLab (GPL-3.0) inspired the battery-health feature scope. WattTrace's
+parser, storage, UI and user-authorized import actions are independent
+implementations. No BattLab implementation or hotd0g sandbox-escape code is
+included or linked in WattTrace. This acknowledgement does not relicense
+either reference project or imply that its license applies to WattTrace.

@@ -30,7 +30,28 @@ are rejected. Conflicting fields within a file are omitted. Same-day records can
 be enriched with additional nonconflicting fields (including reimports after a
 parser upgrade); conflicting observations preserve existing data.
 
+## Share-sheet import (optional Shortcuts setup)
+
+Create an Apple Shortcut that receives Files from the share sheet, add
+WattTrace's Import Battery Analytics action, set its Analytics log parameter
+to Shortcut Input, and optionally add Show Result. From a daily Analytics log,
+share to this shortcut. This requires one-time user setup; WattTrace does not
+install a share extension or register a broad file type handler. The action
+receives one explicitly shared file, uses the same parser and archive as the
+manual importer, and returns a status string (added, enriched, duplicate,
+conflict, full or an error). For a file URL, use coordinated security-scoped
+reading; for in-memory input, validate the bounded data directly.
+If Settings does not expose the shortcut or the signing environment fails to
+register App Intents, use the Files importer. Reload saved battery history or
+reopen the page after running the action.
+
 ## Measurements
+
+- Optional current registry readings use the existing PowerMonitor snapshot
+  (cycle count, design and maximum capacity, and maximum/design ratio).
+  These may be absent on a physical device and are not merged into daily log
+  history. The ratio is not Apple's reported health percentage.
+
 
 - Reported health percentage, cycles, NCC, raw capacity, design, min/max FCC and
   NCC, Qmax and its min/max and calibration cycle are shown separately. NCC /
@@ -70,3 +91,14 @@ values, capacity ratios, safety coverage, SOC bounds, same-day enrichment,
 conflicts, persistence, CSV/JSON and nonrecursive folder filtering. Full Xcode
 build runs in the existing CI. Real Analytics fixtures, field units/semantics,
 Files access/revocation and LCSign sideloading still require device validation.
+
+## License and attribution
+
+WattTrace is an independent Apache-2.0 derivative of MiniWatts. LICENSE and
+NOTICE preserve the upstream copyright and MIT attribution for incorporated
+ChargeSpeed material. BattLab (GPL-3.0) and Batsie are acknowledged as reference
+projects only. Neither BattLab nor hotd0g code is incorporated. The application
+contains matching copies of LICENSE and NOTICE, readable offline in Settings →
+About → Open-source licenses. The unsigned IPA verification checks both files
+against the repository texts. No new signing entitlement or share extension
+is required by the Shortcuts action.

@@ -28,6 +28,13 @@ check() { # description, 0 = clean
 
 echo "Checking $(basename "$IPA")"
 
+# Distribution must carry the exact repository license and attribution.
+repo_root="$(cd "$(dirname "$0")/.." && pwd)"
+cmp -s "$repo_root/LICENSE" "$APP/WattTrace-LICENSE.txt" && r=0 || r=1
+check "bundled Apache license matches repository" $r
+cmp -s "$repo_root/NOTICE" "$APP/WattTrace-NOTICE.txt" && r=0 || r=1
+check "bundled third-party notices match repository" $r
+
 # Searched for at any depth, not just at the top of the app: an app extension is a
 # bundle of its own, and carries its own signature and profile.
 [ -n "$(find "$APP" -name _CodeSignature -print -quit)" ] && r=1 || r=0

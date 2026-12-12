@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import Foundation
 
 nonisolated enum BatteryHealthStore {
@@ -79,6 +80,24 @@ nonisolated enum BatteryHealthService {
         try importBatch(urls, at: storeURL, limit: maximumFiles)
     }
 
+    /// Store a validated record obtained from an explicit user-provided file,
+    /// including one delivered through a Shortcuts file parameter.
+    static func importRecord(_ record: BatteryHealthRecord, at storeURL: URL) throws -> BatteryHealthImportResult {
+        guard record.isValid else { throw BatteryHealthStore.StoreError.invalidArchive }
+        archiveLock.lock()
+        defer { archiveLock.unlock() }
+        var result = BatteryHealthImportResult(archive: try BatteryHealthStore.load(at: storeURL))
+        switch result.archive.insert(record) {
+        case .added: result.added = 1
+        case .enriched: result.enriched = 1
+        case .duplicate: result.duplicates = 1
+        case .conflict: result.conflicts = 1
+        case .full: result.full = 1
+        }
+        if result.added > 0 || result.enriched > 0 { try BatteryHealthStore.save(result.archive, at: storeURL) }
+        return result
+    }
+
     // Folder source provides a bounded list from an explicitly granted directory.
     static func importFolderFiles(_ urls: [URL], at storeURL: URL) throws -> BatteryHealthImportResult {
         try importBatch(urls, at: storeURL, limit: BatteryHealthFolderSource.maximumFiles)
@@ -108,7 +127,9 @@ nonisolated enum BatteryHealthService {
         return result
     }
 
-    static func parseFile(_ url: URL) throws -> BatteryHealthRecord {
+    static func parseFile(_ url: URL, filename: String? = nil) throws -> BatteryHealthRecord {
+        guard url.isFileURL else { throw BatteryHealthStore.StoreError.notRegularFile }
+        let sourceName = filename ?? url.lastPathComponent
         #if os(iOS) || os(macOS)
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
@@ -118,13 +139,13 @@ nonisolated enum BatteryHealthService {
         var coordinationError: NSError?
         var outcome: Result<BatteryHealthRecord, Error>?
         NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordinationError) { readableURL in
-            outcome = Result { try readSelectedFile(readableURL, filename: url.lastPathComponent) }
+            outcome = Result { try readSelectedFile(readableURL, filename: sourceName) }
         }
         if let coordinationError { throw coordinationError }
         guard let outcome else { throw BatteryHealthStore.StoreError.notRegularFile }
         return try outcome.get()
         #else
-        return try readSelectedFile(url, filename: url.lastPathComponent)
+        return try readSelectedFile(url, filename: sourceName)
         #endif
     }
 

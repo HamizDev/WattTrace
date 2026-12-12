@@ -1,9 +1,11 @@
+// SPDX-License-Identifier: Apache-2.0
 import Charts
 import SwiftUI
 import UniformTypeIdentifiers
 import UIKit
 
 struct BatteryHealthView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var archive = BatteryHealthArchive()
     @State private var selectedDay: String?
     @State private var busy = true
@@ -27,6 +29,7 @@ struct BatteryHealthView: View {
         ZStack {
             Backdrop()
             PanelScroll {
+                BatteryHealthLiveSummary()
                 importPanel
                 folderPanel
                 if let record = selected {
@@ -45,6 +48,9 @@ struct BatteryHealthView: View {
         .navigationTitle("Battery health")
         .navigationBarTitleDisplayMode(.inline)
         .task { await load() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active, !busy { reloadSavedHistory() }
+        }
         .fileImporter(isPresented: $showImporter,
                       allowedContentTypes: selectingFolder ? [.folder] : [.data, .item],
                       allowsMultipleSelection: !selectingFolder) { result in
@@ -99,6 +105,17 @@ struct BatteryHealthView: View {
                 }
                 .primaryActionStyle()
                 .disabled(busy)
+                Button("Reload saved battery history", systemImage: "arrow.clockwise") {
+                    reloadSavedHistory()
+                }
+                .buttonStyle(.bordered)
+                .disabled(busy)
+                NavigationLink {
+                    BatteryAnalyticsImportGuide()
+                } label: {
+                    Label("Import from the share sheet", systemImage: "square.and.arrow.up")
+                        .font(.subheadline)
+                }
                 DetailRow(label: "Imported days", value: String(archive.records.count))
                 if !archive.records.isEmpty {
                     Picker("Log date", selection: $selectedDay) {
@@ -386,6 +403,21 @@ struct BatteryHealthView: View {
         return unit.isEmpty ? text : "\(text) \(unit)"
     }
 
+    private func reloadSavedHistory() {
+        guard !busy else { return }
+        busy = true
+        Task {
+            defer { busy = false }
+            do {
+                archive = try await Task.detached(priority: .userInitiated) {
+                    try BatteryHealthService.loadArchive(at: BatteryHealthStore.location())
+                }.value
+            } catch {
+                self.error = "Could not read saved battery history. You can clear the battery archive and import again."
+            }
+        }
+    }
+
     private func load() async {
         busy = true
         defer { busy = false }
@@ -536,5 +568,56 @@ private nonisolated struct BatteryHealthExportFile: FileDocument, Sendable {
 
     func fileWrapper(configuration: WriteConfiguration) throws -> FileWrapper {
         FileWrapper(regularFileWithContents: data)
+    }
+}
+
+
+/// Keep the live snapshot dependency out of the historical chart hierarchy.
+private struct BatteryHealthLiveSummary: View {
+    @Environment(PowerMonitor.self) private var monitor
+
+    var body: some View {
+        let snapshot = monitor.snapshot
+        let cycles = snapshot.cycleCount.flatMap { $0 >= 0 ? $0 : nil }
+        let design = snapshot.designCapacity.flatMap { $0 > 0 ? $0 : nil }
+        let maximum = snapshot.maxCapacity.flatMap { $0 > 0 ? $0 : nil }
+        let ratio = maximum.flatMap { value in design.map { Double(value) / Double($0) * 100 } }
+        Panel("Current registry readings", systemImage: "battery.100") {
+            VStack(alignment: .leading, spacing: 10) {
+                DetailRow(label: "Cycle count", value: cycles.map(String.init))
+                DetailRow(label: "Design capacity", value: design.map { "\($0) mAh" })
+                DetailRow(label: "Registry maximum capacity", value: maximum.map { "\($0) mAh" })
+                DetailRow(label: "Registry capacity relative to design", value: ratio.map {
+                    $0.formatted(.number.precision(.fractionLength(1))) + " %"
+                })
+                DetailRow(label: "Sample time", value: Formatting.clock(snapshot.date))
+                EmptyNote(text: "These optional IOPMPowerSource readings use the existing live snapshot, not the imported log. The capacity ratio is not Apple's reported health percentage. A dash means the registry did not supply a usable value.")
+                #if targetEnvironment(simulator)
+                EmptyNote(text: "Simulator data is not evidence of hardware sensor compatibility.",
+                          systemImage: "exclamationmark.triangle")
+                #endif
+            }
+        }
+    }
+}
+
+private struct BatteryAnalyticsImportGuide: View {
+    var body: some View {
+        Form {
+            Section("One-time Shortcuts setup") {
+                Text("Create a shortcut in Apple's Shortcuts app and enable Show in Share Sheet in its details.")
+                Text("Set the shortcut to receive Files. Add WattTrace's Import Battery Analytics action and pass Shortcut Input to its Analytics log parameter.")
+                Text("Optionally add Show Result after the import action to display the import status.")
+            }
+            Section("Import a daily report") {
+                Text("Open an Analytics log in Settings → Privacy & Security → Analytics & Improvements → Analytics Data. Tap Share and choose your shortcut.")
+                Text("Return to WattTrace → Devices → Battery health. Tap Reload saved battery history if the report is not shown yet.")
+            }
+            Section("Import limits") {
+                Text("The shortcut receives only the file you explicitly share. It does not read protected system logs. If iOS does not offer the shortcut or passes unsupported input, save the file to Files and use the normal importer.")
+            }
+        }
+        .navigationTitle("Import from the share sheet")
+        .navigationBarTitleDisplayMode(.inline)
     }
 }

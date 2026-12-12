@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import Foundation
 
 @main
@@ -114,6 +115,21 @@ struct BatteryHealthTests {
         let result = try BatteryHealthService.importFiles([log, log, folder.appendingPathComponent("missing")], at: store)
         precondition(result.added == 1 && result.duplicates == 1 && result.failed == 1)
         precondition(result.archive.records.count == 4)
+        let shortcutRecord = try AnalyticsLogParser.parse(Data("{\"last_value_CycleCount\":9}".utf8),
+                                                            filename: "Analytics-2026-12-14.ips")
+        let shortcutResult = try BatteryHealthService.importRecord(shortcutRecord, at: store)
+        precondition(shortcutResult.added == 1 && shortcutResult.archive.records.count == 5)
+        let duplicate = try BatteryHealthService.importRecord(shortcutRecord, at: store)
+        precondition(duplicate.duplicates == 1)
+        let invalid = BatteryHealthRecord(day: "2026-12-15", values: ["SerialNumber": 123], conflictingKeys: [])
+        do {
+            _ = try BatteryHealthService.importRecord(invalid, at: store)
+            fatalError("Expected invalid record rejection")
+        } catch BatteryHealthStore.StoreError.invalidArchive {}
+        let afterInvalid = try BatteryHealthStore.load(at: store)
+        precondition(afterInvalid == duplicate.archive)
+        let delivered = try BatteryHealthService.parseFile(log, filename: "Analytics-2026-12-16.ips")
+        precondition(delivered.day == "2026-12-16")
         try BatteryHealthStore.clear(at: store)
         let cleared = try BatteryHealthStore.load(at: store)
         precondition(cleared.records.isEmpty)

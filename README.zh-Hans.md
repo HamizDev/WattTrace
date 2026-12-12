@@ -15,7 +15,7 @@ Xcode target 和源码目录暂时仍叫 `MiniWatts`，以便未来继续同步�
 
 - 主分支：[`main`](https://github.com/HamizDev/WattTrace/tree/main)
 - 上游同步：按需检查并手动合并 MiniWatts，见 [同步流程](docs/UPSTREAM_SYNC.md)。
-- App 版本：`0.0.4`（开发中）
+- 最新已发布预览版：[v0.0.11](https://github.com/HamizDev/WattTrace/releases/tag/v0.0.11)；v0.0.12 开发中（IPA 版本由发布标签决定）。
 - 主 App Bundle ID：`com.hamizdev.WattTrace`
 - Widget Bundle ID：`com.hamizdev.WattTrace.Widget`
 - App Group：`group.com.hamizdev.WattTrace`
@@ -76,8 +76,9 @@ MagSafe 可能只暴露线圈电压，没有对应的输入电流。
 这种情况下输入功率、输入能量、相关效率应该显示未知，而不是 0。
 可疑的温度哨兵值不会参与派生温度计算，但仍可在 Raw Data 中查看。
 
-电池健康、循环次数和 Watch / AirPods 配件电量不能靠这套私有传感器
-直接读取。小组件及实时活动的刷新由 iOS 控制，不保证后台持续每秒采样。
+现有注册表中的电池容量和循环次数为可选读数，受沙盒和系统版本限制，
+真机可能无法提供。导入 Analytics 日志是历史数据，不代替实时读数。
+配件电量取决于系统实际返回的记录。小组件及实时活动的刷新由 iOS 控制，不保证后台持续每秒采样。
 
 ## 项目说明与署名
 
@@ -92,3 +93,5 @@ WattTrace 基于 MiniWatts 二次开发并独立维护，并非 MiniWatts 官方
 ### 电池健康（v0.0.12 开发中）
 
 设备 → 电池健康：通过文件选择器导入每日 Analytics 日志，查看循环次数、容量、日志健康度、Qmax、Ra 原值及事件指标。读数来自日志日期，并非实时传感器。包含寿命遥测、安全事件计数、容量/健康度/循环次数/电量区间趋势、CSV/JSON 导出及用户授权文件夹刷新。未加入自动访问受保护系统日志或新的签名权限。详见 [导入说明与限制](docs/BATTERY_HEALTH.md)。
+
+可在「快捷指令」中一次性配置接收文件的快捷指令，添加 WattTrace 的「导入电池分析日志」操作，之后从分析日志的分享菜单调用。现有系统注册表的可选电池读数单独展示，不与每日历史混合。设置 → 关于 → 开源许可证 可离线查看完整 LICENSE 和 NOTICE，BattLab 作为功能参考项目署名。详见 [电池健康指南](docs/BATTERY_HEALTH.md)。

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import Foundation
 
 /// Opt-in Files folder access, using Apple's document picker and security-scoped

@@ -1,3 +1,4 @@
+// SPDX-License-Identifier: Apache-2.0
 import Foundation
 
 /// An allowlist of numeric daily Analytics fields, not a live sensor schema.
