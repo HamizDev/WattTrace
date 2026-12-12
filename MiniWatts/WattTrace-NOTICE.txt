@@ -1,0 +1,71 @@
+MiniWatts
+Copyright 2026 ZhaoHe Studio
+
+This product includes software developed as part of the following projects.
+
+
+================================================================================
+ios-charging-monitor (ChargeSpeed) — MIT License
+https://github.com/gregsramblings/ios-charging-monitor
+================================================================================
+
+The method MiniWatts uses to read the power-management unit — resolving IOKit
+symbols with dlsym, and reading `IOHIDEventSystemClient` services on vendor
+usage pages 0xff08 and 0xff00 — and the first version of the list of
+sandbox-blocked APIs recorded in CLAUDE.md are derived from this project.
+
+MIT License
+
+Copyright (c) 2026 Greg Wilson
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+
+================================================================================
+Batsie — reference only, no code incorporated
+https://github.com/leptos-null/Batsie
+================================================================================
+
+`Core/Sensors/BatteryCenterBridge.swift` follows the real `BCBatteryDevice`
+interface rather than guesswork, and two details of loading BatteryCenter from
+a sandboxed app — using NSBundle rather than dlopen, and prefixing the path
+with DYLD_ROOT_PATH so the same code works in the simulator — were learned
+from reading Batsie. No source from that project is reproduced here.
+
+================================================================================
+WattTrace — Apache License 2.0
+https://github.com/HamizDev/WattTrace
+================================================================================
+
+Independently maintained derivative of MiniWatts. Original WattTrace changes,
+including the Analytics battery-health parser, archive, charts and import
+actions, are distributed under the repository's Apache License 2.0.
+The original MiniWatts copyright and third-party notices above are retained.
+See LICENSE for the complete license text.
+
+================================================================================
+BattLab — feature reference only, no code incorporated
+https://github.com/huami1314/BattLab
+================================================================================
+
+BattLab (GPL-3.0) inspired the battery-health feature scope. WattTrace's
+parser, storage, UI and user-authorized import actions are independent
+implementations. No BattLab implementation or hotd0g sandbox-escape code is
+included or linked in WattTrace. This acknowledgement does not relicense
+either reference project or imply that its license applies to WattTrace.

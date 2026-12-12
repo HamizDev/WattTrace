@@ -26,3 +26,13 @@ swiftc -swift-version 6 -target "$(uname -m)-apple-macosx15.0" \
     tests/ThermalPowerAnalysisTests.swift tests/SessionExportTests.swift tests/ChargeHistoryTests.swift \
     tests/WatchBatteryReadingTests.swift tests/AccessoryBatteryLevelTests.swift tests/DiagnosticReportTests.swift -o "$work/soc-tests"
 "$work/soc-tests"
+
+# The battery log parser and local archive have no UIKit or private API dependency.
+swiftc -swift-version 6 -target "$(uname -m)-apple-macosx15.0" \
+    MiniWatts/Core/Model/BatteryHealthRecord.swift \
+    MiniWatts/Core/Model/AnalyticsLogParser.swift \
+    MiniWatts/Core/Model/BatteryHealthStore.swift \
+    MiniWatts/Core/Model/BatteryHealthFolderSource.swift \
+    MiniWatts/Core/Model/BatteryHealthExport.swift \
+    tests/BatteryHealthTests.swift -o "$work/battery-health-tests"
+"$work/battery-health-tests"
