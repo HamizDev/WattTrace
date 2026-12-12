@@ -23,8 +23,17 @@ nonisolated enum AnalyticsLogParser {
                 if BatteryHealthRecord.parseDay(day) != nil { headerDays.insert(day) }
             }
             let payload = (object["message"] as? [String: Any]) ?? object
-            for (field, raw) in payload where field.hasPrefix("last_value_") {
-                let key = String(field.dropFirst("last_value_".count))
+            for (field, raw) in payload {
+                // Known variants are mapped explicitly; no arbitrary log fields.
+                let key: String
+                switch field {
+                case "ChemID", "last_value_ChemID": key = BatteryHealthMetric.chemID.rawValue
+                case "last_value_MaximumPackTemperature": key = BatteryHealthMetric.maximumTemperature.rawValue
+                case "last_value_MinimumPackTemperature": key = BatteryHealthMetric.minimumTemperature.rawValue
+                default:
+                    guard field.hasPrefix("last_value_") else { continue }
+                    key = String(field.dropFirst("last_value_".count))
+                }
                 guard let number = raw as? NSNumber,
                       CFGetTypeID(number) != CFBooleanGetTypeID(),
                       BatteryHealthMetric.accepts(number.doubleValue, key: key),

@@ -48,6 +48,7 @@ nonisolated enum BatteryHealthStore {
 nonisolated struct BatteryHealthImportResult: Sendable {
     var archive: BatteryHealthArchive
     var added = 0
+    var enriched = 0
     var duplicates = 0
     var conflicts = 0
     var full = 0
@@ -75,7 +76,16 @@ nonisolated enum BatteryHealthService {
     }
 
     static func importFiles(_ urls: [URL], at storeURL: URL) throws -> BatteryHealthImportResult {
-        guard urls.count <= maximumFiles else { throw BatteryHealthStore.StoreError.tooManyFiles }
+        try importBatch(urls, at: storeURL, limit: maximumFiles)
+    }
+
+    // Folder source provides a bounded list from an explicitly granted directory.
+    static func importFolderFiles(_ urls: [URL], at storeURL: URL) throws -> BatteryHealthImportResult {
+        try importBatch(urls, at: storeURL, limit: BatteryHealthFolderSource.maximumFiles)
+    }
+
+    private static func importBatch(_ urls: [URL], at storeURL: URL, limit: Int) throws -> BatteryHealthImportResult {
+        guard urls.count <= limit else { throw BatteryHealthStore.StoreError.tooManyFiles }
         archiveLock.lock()
         defer { archiveLock.unlock() }
         var result = BatteryHealthImportResult(archive: try BatteryHealthStore.load(at: storeURL))
@@ -84,6 +94,7 @@ nonisolated enum BatteryHealthService {
                 let record = try parseFile(url)
                 switch result.archive.insert(record) {
                 case .added: result.added += 1
+                case .enriched: result.enriched += 1
                 case .duplicate: result.duplicates += 1
                 case .conflict: result.conflicts += 1
                 case .full: result.full += 1
@@ -93,7 +104,7 @@ nonisolated enum BatteryHealthService {
             }
         }
         // Leave the previous archive untouched if writing fails.
-        if result.added > 0 { try BatteryHealthStore.save(result.archive, at: storeURL) }
+        if result.added > 0 || result.enriched > 0 { try BatteryHealthStore.save(result.archive, at: storeURL) }
         return result
     }
 
@@ -102,8 +113,24 @@ nonisolated enum BatteryHealthService {
         let scoped = url.startAccessingSecurityScopedResource()
         defer { if scoped { url.stopAccessingSecurityScopedResource() } }
         #endif
-        let info = try url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
-        guard info.isRegularFile == true else { throw BatteryHealthStore.StoreError.notRegularFile }
+        #if os(iOS)
+        // File Provider items can be remote or move during import.
+        var coordinationError: NSError?
+        var outcome: Result<BatteryHealthRecord, Error>?
+        NSFileCoordinator().coordinate(readingItemAt: url, options: [], error: &coordinationError) { readableURL in
+            outcome = Result { try readSelectedFile(readableURL, filename: url.lastPathComponent) }
+        }
+        if let coordinationError { throw coordinationError }
+        guard let outcome else { throw BatteryHealthStore.StoreError.notRegularFile }
+        return try outcome.get()
+        #else
+        return try readSelectedFile(url, filename: url.lastPathComponent)
+        #endif
+    }
+
+    private static func readSelectedFile(_ url: URL, filename: String) throws -> BatteryHealthRecord {
+        let info = try url.resourceValues(forKeys: [.isRegularFileKey, .isSymbolicLinkKey, .fileSizeKey])
+        guard info.isRegularFile == true, info.isSymbolicLink != true else { throw BatteryHealthStore.StoreError.notRegularFile }
         if let size = info.fileSize, size > AnalyticsLogParser.maximumBytes {
             throw AnalyticsLogParser.ParseError.tooLarge
         }
@@ -117,6 +144,6 @@ nonisolated enum BatteryHealthService {
             }
             data.append(chunk)
         }
-        return try AnalyticsLogParser.parse(data, filename: url.lastPathComponent)
+        return try AnalyticsLogParser.parse(data, filename: filename)
     }
 }

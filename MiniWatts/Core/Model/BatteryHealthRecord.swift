@@ -23,6 +23,18 @@ nonisolated enum BatteryHealthMetric: String, CaseIterable, Codable, Sendable {
     case unexpectedPowerOff = "LifetimeUPOCount"
     case minimumSOC = "DailyMinSoc"
     case maximumSOC = "DailyMaxSoc"
+    case chemID = "ChemID"
+    case gaugeFirmware = "GasGaugeFirmwareVersion"
+    case kioskHighSOCDays = "KioskModeHighSocDays"
+    case maximumVoltage = "MaximumPackVoltage"
+    case minimumVoltage = "MinimumPackVoltage"
+    case maximumChargeCurrent = "MaximumChargeCurrent"
+    case maximumDischargeCurrent = "MaximumDischargeCurrent"
+    case averageTemperature = "AverageTemperature"
+    case maximumTemperature = "MaximumTemperature"
+    case minimumTemperature = "MinimumTemperature"
+    case totalOperatingTime = "TotalOperatingTime"
+    case temperatureSamples = "TemperatureSamples"
 
     static let raKeys = (1...15).map { "RaTable_\($0)" }
     static let safetyKeys = (0...18).map { "SafetyEvent\($0)" }
@@ -33,8 +45,18 @@ nonisolated enum BatteryHealthMetric: String, CaseIterable, Codable, Sendable {
     ]
 
     static func accepts(_ value: Double, key: String) -> Bool {
-        guard allowedKeys.contains(key), value.isFinite, value >= 0, value <= 1_000_000_000 else {
+        guard allowedKeys.contains(key), value.isFinite, abs(value) <= 1_000_000_000 else {
             return false
+        }
+        // Temperature encoding is not established for every gauge. Keep
+        // the signed original numeric value; do not guess Celsius scaling.
+        switch key {
+        case averageTemperature.rawValue, maximumTemperature.rawValue, minimumTemperature.rawValue:
+            return abs(value) <= 100_000
+        case maximumChargeCurrent.rawValue, maximumDischargeCurrent.rawValue:
+            return abs(value) <= 1_000_000 && value.rounded() == value
+        default:
+            guard value >= 0 else { return false }
         }
         switch key {
         case systemHealth.rawValue:
@@ -73,6 +95,29 @@ nonisolated struct BatteryHealthRecord: Codable, Equatable, Identifiable, Sendab
         return nominal / design * 100
     }
 
+    var rawDesignRatio: Double? {
+        guard let raw = self[.rawMax], let design = self[.design], design > 0 else { return nil }
+        return raw / design * 100
+    }
+
+    var designDelta: Double? {
+        guard let nominal = self[.nominal], let design = self[.design] else { return nil }
+        return nominal - design
+    }
+
+    var safetyCoverage: Int { BatteryHealthMetric.safetyKeys.filter { values[$0] != nil }.count }
+
+    /// The total is for available fields only. No absent counter becomes zero.
+    var reportedSafetyTotal: Double? {
+        let counters = BatteryHealthMetric.safetyKeys.compactMap { values[$0] }
+        return counters.isEmpty ? nil : counters.reduce(0, +)
+    }
+
+    var socRange: ClosedRange<Double>? {
+        guard let low = self[.minimumSOC], let high = self[.maximumSOC], low <= high else { return nil }
+        return low...high
+    }
+
     var date: Date? { Self.parseDay(day) }
 
     static func parseDay(_ text: String) -> Date? {
@@ -104,11 +149,25 @@ nonisolated struct BatteryHealthArchive: Codable, Equatable, Sendable {
     var schemaVersion = BatteryHealthArchive.currentSchema
     private(set) var records: [BatteryHealthRecord] = []
 
-    enum Insertion: Equatable, Sendable { case added, duplicate, conflict, full }
+    enum Insertion: Equatable, Sendable { case added, enriched, duplicate, conflict, full }
 
     mutating func insert(_ record: BatteryHealthRecord) -> Insertion {
-        if let existing = records.first(where: { $0.day == record.day }) {
-            return existing == record ? .duplicate : .conflict
+        if let index = records.firstIndex(where: { $0.day == record.day }) {
+            let existing = records[index]
+            if existing == record { return .duplicate }
+            // A parser upgrade or another copy may reveal additional fields.
+            // Never replace an already observed value or resurrect a conflict.
+            for (key, value) in record.values {
+                if let old = existing.values[key], old != value { return .conflict }
+                if existing.conflictingKeys.contains(key) { return .conflict }
+            }
+            if record.conflictingKeys.contains(where: { existing.values[$0] != nil }) { return .conflict }
+            let values = existing.values.merging(record.values) { old, _ in old }
+            let conflicts = Array(Set(existing.conflictingKeys + record.conflictingKeys)).sorted()
+            let merged = BatteryHealthRecord(day: record.day, values: values, conflictingKeys: conflicts)
+            if merged == existing { return .duplicate }
+            records[index] = merged
+            return .enriched
         }
         guard records.count < Self.maximumRecords else { return .full }
         records.append(record)
