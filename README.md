@@ -57,7 +57,7 @@ if the linked artifact is no longer available.
 | History | Charge sessions, 5%/10% SOC bands, matched session comparison, thermal-power analysis, CSV/JSON exports. |
 | Devices | Optional accessory readings, audio routes, standard Bluetooth Battery Service diagnostics, iPhone 17 Pro Max profile and system monitor. |
 | Glances | Widgets, Live Activities, floating meter and Shortcuts live-reading action. |
-| Apple Watch | Embedded companion app for watch battery level and charging state, synchronized via WatchConnectivity. |
+| Apple Watch | Embedded companion with local battery history, charge-time estimation, experimental hardware power/temperature/health probes, optional system-scheduled background refresh, and WatchConnectivity sync. Sensor access depends on the physical Watch. |
 | Battery health (v0.0.12 development) | Analytics log import, capacity/cycle/health trends, lifetime telemetry, Ra fields, safety counters, local history and report export. |
 
 Supports light/dark appearance and adaptive iPhone/iPad layouts. The existing

@@ -20,6 +20,7 @@ swiftc -swift-version 6 -target "$(uname -m)-apple-macosx15.0" \
     MiniWatts/Core/Model/ThermalPowerAnalysis.swift \
     MiniWatts/Core/Model/SessionExport.swift \
     MiniWatts/Shared/WatchBatteryReading.swift \
+    MiniWatts/Shared/WatchTelemetry.swift \
     MiniWatts/Core/Model/AccessoryBatteryLevel.swift \
     MiniWatts/Core/Model/DiagnosticReport.swift \
     tests/SOCBandAnalysisTests.swift tests/SOCSessionComparisonTests.swift \

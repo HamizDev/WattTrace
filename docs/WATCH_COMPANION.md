@@ -21,28 +21,48 @@ bundle. Do not infer Watch installation success from iPhone installation.
 
 ## Measurement and sync
 
-The watch app enables `WKInterfaceDevice.isBatteryMonitoringEnabled` while
-foreground-active and observes `batteryLevel` and `batteryState`. The -1 sentinel
-and invalid values become unknown rather than zero. Charging, full, unplugged
-and unknown are explicit states. It does not claim hardware input watts, battery
-rail voltage/current, heat or energy, or identify Series 10-specific sensors.
+- WatchKit supplies percentage and charging state. Invalid levels remain unknown.
+- A dedicated sensor actor attempts read-only IOKit battery registry queries
+  (`IOPMPowerSource`, then `AppleSmartBattery` when the first has no known fields)
+  and the existing IOHIDEventSystemClient vendor power/temperature pages.
+  These interfaces are private, can be absent or filtered by watchOS, and have
+  not been verified on physical Series 10 hardware.
+- Registry voltage (mV), signed instantaneous battery current (mA), temperature
+  (hundredths of a Celsius degree), cycle count and explicit capacity fields are
+  accepted only within plausible ranges. HID rails require explicit descriptive
+  labels and matching source; phone-specific SMC keys are not assumed to map
+  to the Watch. Battery net power is signed V × A; charger input is separate.
+  Temperature uses the battery zone and maximum identified live chip sensor;
+  calibration readings are excluded. Thermal pressure is the public ProcessInfo
+  state, not a temperature measurement. Raw numeric readings remain visible in
+  the Watch diagnostics page. Unavailable or ambiguous fields display a dash.
+- Battery health distinguishes a reported percentage from the observed maximum
+  / design capacity ratio. The latter is an estimate, not Apple's health metric.
+- Charge prediction uses consecutive increasing level observations within 30
+  minutes, at least two level changes and 60 seconds of measured rise. Gaps over
+  120 seconds, disconnection, declining level or long plateaus prevent stale
+  estimates; the extrapolation does not guarantee an actual full-charge time.
 
-The active scene samples about every 15 seconds. A changed state/percentage,
-manual sync, or a 60-second heartbeat submits the latest observation.
-WatchConnectivity context keeps the latest state; immediate reachable
-messages and at most eight outstanding user-info transfers support delivery.
-A "queued" timestamp is not a delivery acknowledgement. iOS and watchOS
-control background delivery and suspension. No workout/extended runtime or
-background polling is requested.
+The active scene samples about every 15 seconds. State/percentage changes,
+manual sync, and a 60-second heartbeat are recorded and sent. The Watch stores
+up to 500 observations locally (atomic writes), including offline and background
+samples. Users can enable **Background sampling**, which requests a refresh
+about every 15 minutes via WatchKit and SwiftUI background tasks. watchOS grants
+the actual runtime based on battery, usage and its scheduling budget; refreshes
+can be delayed or omitted. No workout, runtime extension, entitlement change,
+or continuous background timer is used. The toggle defaults off.
 
-On iPhone, Devices → Apple Watch distinguishes pairing, installation,
-reachability and activation, displays the latest received watch timestamp and
-marks readings older than five minutes (or unusually future-dated) stale.
-History is bounded to 500 observations, deduplicated by sample ID and sorted
-by capture time. Persistence uses the active paired watch's
-`WCSession.watchDirectoryURL`; if unavailable, history is in memory only.
-Watch observations are separate from iPhone charge sessions and export files.
-No private watchOS APIs or unique hardware serial numbers are used.
+WatchConnectivity context keeps the latest state; immediate reachable messages
+and at most eight outstanding user-info transfers support delivery. A queued
+timestamp means handoff, not acknowledgement. The phone validates optional
+hardware summaries and supports older percentage/state-only payloads. Devices →
+Apple Watch shows the capture time, power, forecast and a hardware detail view;
+history is bounded to 500 received observations for the active paired watch.
+Missing intervals are not interpolated. Samples older than five minutes or
+unusually future-dated are stale. Per-watch storage uses
+`WCSession.watchDirectoryURL`; if unavailable, history is memory-only.
+Watch observations remain separate from phone sessions, exports and health
+records. Raw registry dumps and device identifiers are not transferred.
 
 ## Real-device validation
 
@@ -56,7 +76,16 @@ No private watchOS APIs or unique hardware serial numbers are used.
    the phone app to verify per-watch persistence.
 7. Switch active paired watch, if available; confirm previous watch history
    does not appear under the new active watch.
-8. Confirm ordinary iPhone sessions and exports are unchanged.
+8. Open Watch Sensor diagnostics; record which registry fields and HID services
+   are actually readable on the physical S10. Compare reported Watch battery
+   health in Settings, and validate power/current direction against charging and
+   unplugged behavior. Charger input is not battery net power.
+9. Charge across several percentage changes; verify the prediction appears only
+   with sufficient samples and disappears after unplugging or a prolonged gap.
+10. Enable background sampling, leave the app, and check the timestamp and
+    history for actual background observations. Absence of delivery is not a
+    hardware reading. Verify disabling the toggle stops future sampling.
+11. Confirm ordinary iPhone sessions and exports are unchanged.
 
 References: [WatchKit battery level](https://developer.apple.com/documentation/watchkit/wkinterfacedevice/batterylevel),
 [WCSession](https://developer.apple.com/documentation/watchconnectivity/wcsession),

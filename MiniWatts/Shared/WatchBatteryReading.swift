@@ -4,7 +4,7 @@ nonisolated enum WatchChargeState: String, Codable, Hashable, Sendable {
     case unknown, unplugged, charging, full
 }
 
-/// Public watchOS battery observation, not a hardware wattmeter reading.
+/// Battery observations retain their source and any available hardware telemetry.
 nonisolated struct WatchBatteryReading: Codable, Hashable, Identifiable, Sendable {
     static let payloadKey = "watttrace.watchBattery.v1"
     let id: UUID
@@ -13,15 +13,23 @@ nonisolated struct WatchBatteryReading: Codable, Hashable, Identifiable, Sendabl
     let state: WatchChargeState
     let model: String
     let systemVersion: String
+    let telemetry: WatchHardwareTelemetry?
+    let estimate: WatchChargeEstimate?
+    let captureMode: WatchCaptureMode?
 
     init(id: UUID = UUID(), capturedAt: Date = .now, batteryPercent: Int?,
-         state: WatchChargeState, model: String, systemVersion: String) {
+         state: WatchChargeState, model: String, systemVersion: String,
+         telemetry: WatchHardwareTelemetry? = nil, estimate: WatchChargeEstimate? = nil,
+         captureMode: WatchCaptureMode? = nil) {
         self.id = id
         self.capturedAt = capturedAt
         self.batteryPercent = batteryPercent
         self.state = state
         self.model = model
         self.systemVersion = systemVersion
+        self.telemetry = telemetry
+        self.estimate = estimate
+        self.captureMode = captureMode
     }
 
     static func percent(from level: Float) -> Int? {
@@ -33,6 +41,8 @@ nonisolated struct WatchBatteryReading: Codable, Hashable, Identifiable, Sendabl
         capturedAt.timeIntervalSince1970.isFinite
             && (batteryPercent.map { (0...100).contains($0) } ?? true)
             && model.count <= 80 && systemVersion.count <= 80
+            && (telemetry.map(\.isValid) ?? true)
+            && (estimate.map { $0.isValid && $0.percent == batteryPercent && state == .charging } ?? true)
     }
 
     func isFresh(at date: Date = .now) -> Bool {

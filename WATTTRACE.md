@@ -192,23 +192,26 @@ Foundation-only regression checks cover schema, CSV quoting/formula
 protection, column counts, signed watts, unknown versus measured zero,
 legacy fields, UTC timestamps and JSON structure.
 
-## Apple Watch companion (stage 5)
+## Apple Watch companion (stage 5 and telemetry extension)
 
-A separate SwiftUI `WattTraceWatch` target (watchOS 11+) is embedded in the
-iPhone app. WatchKit reports local battery percentage and charging state;
-unknown is not zero. Foreground sampling every ~15 seconds publishes on
-state/level changes, a ~60-second heartbeat, or manual sync. Latest context,
-reachable messages and bounded queued user info share the same sample ID.
-The phone validates, deduplicates and sorts received observations, keeping
-up to 500 for the active watch in its WatchConnectivity-specific directory.
-Memory-only fallback and stale readings are labelled. These observations do
-not enter iPhone session analysis or exports.
+The embedded SwiftUI `WattTraceWatch` target (watchOS 11+) uses WatchKit for
+level and state, and a separate sensor actor for read-only experimental battery
+registry and HID telemetry. It shows measured voltage/current, paired signed
+power, battery and identified chip temperatures, available gauge capacities
+and cycles, public thermal pressure, diagnostics and a recent-level charge
+forecast. No unavailable fields are assumed zero and no phone-specific sensor
+key is treated as a confirmed Watch mapping. Real Series 10 validation is pending.
 
-A shared Watch scheme and packaging checks validate embedding and companion
-identifiers. The unsigned build is not proof of successful device signing,
-installation, transfer or watchOS background delivery. There is no Watch
-wattmeter, internal temperature estimate or background runtime entitlement.
+The active app samples about every 15 seconds and keeps up to 500 observations
+locally, with a minute heartbeat and immediate state changes/manual requests.
+An opt-in background refresh requests a preferred 15-minute interval; watchOS
+controls actual delivery. The phone separately retains up to 500 received
+observations for the active Watch, with sample timestamps, stale labels and
+optional hardware detail. These observations are omitted from iPhone session
+analysis and exports. CI checks compilation and embedding, not signing,
+physical sensor access, installation or background delivery.
 See [Watch companion](docs/WATCH_COMPANION.md).
+
 
 ## Accessory visibility diagnostics (post-v0.0.1)
 

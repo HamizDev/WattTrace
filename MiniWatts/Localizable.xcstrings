@@ -1,6 +1,366 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Estimated to 100%": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "预计充满"
+          }
+        }
+      }
+    },
+    "Recent charge rate": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "近期充电速率"
+          }
+        }
+      }
+    },
+    "Estimate from recent level changes. Charging may slow or pause.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "根据近期电量变化估算，充电可能减速或暂停。"
+          }
+        }
+      }
+    },
+    "Battery voltage": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电池电压"
+          }
+        }
+      }
+    },
+    "Battery current": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电池电流"
+          }
+        }
+      }
+    },
+    "Charger input": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "充电输入功率"
+          }
+        }
+      }
+    },
+    "Input voltage": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入电压"
+          }
+        }
+      }
+    },
+    "Input current": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入电流"
+          }
+        }
+      }
+    },
+    "Electrical readings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电气读数"
+          }
+        }
+      }
+    },
+    "Battery power is signed. Unavailable sensors show a dash.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电池功率带正负号，无法读取的传感器显示破折号。"
+          }
+        }
+      }
+    },
+    "Chip maximum": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "芯片最高温度"
+          }
+        }
+      }
+    },
+    "Thermal pressure": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统热压力"
+          }
+        }
+      }
+    },
+    "Maximum capacity": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "最大容量"
+          }
+        }
+      }
+    },
+    "Nominal charge capacity": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "标称充电容量"
+          }
+        }
+      }
+    },
+    "Capacity ratio": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "容量比（估算）"
+          }
+        }
+      }
+    },
+    "Reported health": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "系统报告健康度"
+          }
+        }
+      }
+    },
+    "Sensor diagnostics": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "传感器诊断"
+          }
+        }
+      }
+    },
+    "Battery registry": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电池注册表"
+          }
+        }
+      }
+    },
+    "HID sensor": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "HID 传感器"
+          }
+        }
+      }
+    },
+    "Background sample": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "后台采样"
+          }
+        }
+      }
+    },
+    "Available": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用"
+          }
+        }
+      }
+    },
+    "Sensor services": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "传感器服务数"
+          }
+        }
+      }
+    },
+    "Sensor readings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "有效传感器读数"
+          }
+        }
+      }
+    },
+    "Hardware reads are experimental until validated on a physical Watch.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "硬件读数为实验性功能，尚需真机验证。"
+          }
+        }
+      }
+    },
+    "Normal": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "正常"
+          }
+        }
+      }
+    },
+    "Elevated": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "升高"
+          }
+        }
+      }
+    },
+    "High": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "较高"
+          }
+        }
+      }
+    },
+    "Watch hardware readings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手表硬件读数"
+          }
+        }
+      }
+    },
+    "Sample type": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "采样方式"
+          }
+        }
+      }
+    },
+    "Foreground sample": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "前台采样"
+          }
+        }
+      }
+    },
+    "Battery source": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电池数据来源"
+          }
+        }
+      }
+    },
+    "Input source": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "输入数据来源"
+          }
+        }
+      }
+    },
+    "Chip source": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "芯片数据来源"
+          }
+        }
+      }
+    },
+    "Install and open WattTrace on the paired Apple Watch to send its battery observations.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在配对的 Apple Watch 安装并打开 WattTrace 以发送电池采样记录。"
+          }
+        }
+      }
+    },
+    "Watch data is separate from iPhone charging sessions. Updates may be delayed. Background sampling is scheduled by watchOS.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手表数据独立于 iPhone 充电会话。更新可能延迟，后台采样由 watchOS 调度。"
+          }
+        }
+      }
+    },
+    "Up to 500 received observations are kept for the active paired watch. Gaps are not filled in. Power is shown only when paired sensor readings are available.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "为当前配对的手表保留最多 500 条采样。缺失区间不补值，仅在电压和电流配对有效时显示功率。"
+          }
+        }
+      }
+    },
     "Import Battery Analytics": {
       "localizations": {
         "zh-Hans": {
