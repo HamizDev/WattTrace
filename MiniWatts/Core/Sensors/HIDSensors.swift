@@ -52,7 +52,7 @@ nonisolated final class HIDSensors {
             case .current: return String(format: "%.3f A", value)
             case .voltage: return String(format: "%.3f V", value)
             // Raw data and the exclusion list show what the sensor returned: Celsius.
-            case .temperature: return Formatting.temperature(value, in: .celsius)
+            case .temperature: return String(format: "%.1f °C", value)
             case .other: return String(format: "%.3f", value)
             }
         }
