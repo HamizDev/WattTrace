@@ -299,3 +299,7 @@ optional existing registry battery readings separately from imported daily
 reports. Full license text and notices are bundled in the app under Settings →
 About → Open-source licenses. BattLab is credited in NOTICE as a feature
 reference, not an incorporated dependency. See [battery health guide](docs/BATTERY_HEALTH.md).
+
+### v0.0.14 diagnostic and authorized-folder scheduling
+
+Explicit Watch sensor reports are separate from history, with the raw HID rows, IOPS/registry allowlists, state and time. The phone retains three reports per active paired Watch and reuses the standard diagnostic report export. The Apple Watch hardware rail mapping remains provisional. Daily Analytics refresh is opt-in and limited to the user's previously selected Files folder; protected system logs and exploit mechanisms are not included. iOS may defer background tasks.

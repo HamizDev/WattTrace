@@ -81,6 +81,19 @@ enum WatchBatteryReadingTests {
                                            model: "Apple Watch", systemVersion: "11.0", telemetry: measured,
                                            estimate: estimate, captureMode: .background)
         precondition(WatchBatteryReading.decode(expanded.encoded()) == expanded)
+        let iops = WatchTelemetryDecoder.decode(registry: ["Voltage": 4000], sensors: [],
+            thermalPressure: .nominal, powerSource: ["Voltage": 4100, "InstantAmperage": 100, "Max Capacity": 100],
+            hidAvailable: false, serviceCount: 0)
+        precondition(iops.battery?.source == .iops)
+        precondition(abs((iops.battery?.watts ?? 0) - 0.41) < 0.000001)
+        precondition(iops.health == nil)
+        let rows = (0..<91).map { WatchDiagnosticReading(id: "hid-\($0)", name: "Sensor \($0)", value: "0.000 A", isZero: true) }
+        let report = WatchDiagnosticReport(id: UUID(), capturedAt: start, state: .charging, batteryPercent: 43,
+            model: "Watch", systemVersion: "11.0", registryReadable: true, hidAvailable: true,
+            serviceCount: 93, sensorCount: 91, powerSourceCount: 1, totalRows: 91, rows: rows)
+        precondition(WatchDiagnosticReport.decode(report.encoded()) == report)
+        precondition(report.text.contains("Sensor 90") && report.text.contains("Raw rows: 91/91"))
+        precondition(WatchDiagnosticReport.decode(Data(repeating: 0, count: WatchDiagnosticReport.maxBytes + 1)) == nil)
         print("Watch telemetry, source pairing, signed units, temperature filtering, health and charging forecast checks passed")
         print("Watch payload, unknown/zero, freshness, deduplication, history regression checks passed")
     }

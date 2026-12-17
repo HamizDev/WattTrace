@@ -12,6 +12,11 @@ struct BatteryHealthView: View {
     @State private var showImporter = false
     @State private var selectingFolder = false
     @State private var folderConnected = false
+    @AppStorage(BatteryHealthDailyRefresh.enabledKey) private var dailyEnabled = false
+    @AppStorage(BatteryHealthDailyRefresh.hourKey) private var dailyHour = 8
+    @AppStorage(BatteryHealthDailyRefresh.attemptKey) private var dailyAttempt = 0.0
+    @AppStorage(BatteryHealthDailyRefresh.successKey) private var dailySuccess = 0.0
+    @AppStorage(BatteryHealthDailyRefresh.failedKey) private var dailyFailed = false
     @State private var exportFormat: BatteryHealthExport.Format = .csv
     @State private var exportDocument: BatteryHealthExportFile?
     @State private var showExporter = false
@@ -50,6 +55,9 @@ struct BatteryHealthView: View {
         .task { await load() }
         .onChange(of: scenePhase) { _, phase in
             if phase == .active, !busy { reloadSavedHistory() }
+        }
+        .onChange(of: dailySuccess) { _, _ in
+            if !busy { reloadSavedHistory() }
         }
         .fileImporter(isPresented: $showImporter,
                       allowedContentTypes: selectingFolder ? [.folder] : [.data, .item],
@@ -160,6 +168,26 @@ struct BatteryHealthView: View {
                 .buttonStyle(.bordered)
                 .disabled(busy)
                 if folderConnected {
+                    Toggle("Daily automatic refresh", isOn: $dailyEnabled)
+                        .disabled(busy)
+                        .onChange(of: dailyEnabled) { _, _ in BatteryHealthDailyRefresh.schedule() }
+                    if dailyEnabled {
+                        Picker("Preferred refresh time", selection: $dailyHour) {
+                            ForEach(0..<24) { hour in
+                                Text(verbatim: String(format: "%02d:00", hour)).tag(hour)
+                            }
+                        }
+                        .onChange(of: dailyHour) { _, _ in BatteryHealthDailyRefresh.schedule() }
+                        EmptyNote(text: "iOS schedules the refresh at or after this time. A missed check can run on the next app launch. Only new days in your selected Files folder are checked.")
+                        if dailySuccess > 0 {
+                            DetailRow(label: "Last automatic refresh", value: Date(timeIntervalSince1970: dailySuccess).formatted(.dateTime.month().day().hour().minute()))
+                        }
+                        if dailyFailed {
+                            EmptyNote(text: "Automatic refresh could not finish. Refresh the selected folder manually if needed.")
+                        } else if dailyAttempt > 0 && dailySuccess == 0 {
+                            EmptyNote(text: "Automatic refresh has not completed yet.")
+                        }
+                    }
                     Button("Refresh log folder", systemImage: "arrow.clockwise") { refreshFolder() }
                         .buttonStyle(.bordered)
                         .disabled(busy)
@@ -430,7 +458,7 @@ struct BatteryHealthView: View {
             return
         }
         folderConnected = await Task.detached { BatteryHealthFolderSource.hasBookmark() }.value
-        if folderConnected && !Task.isCancelled {
+        if folderConnected && !Task.isCancelled && !dailyEnabled {
             await performFolderRefresh()
         }
     }
@@ -482,6 +510,8 @@ struct BatteryHealthView: View {
             do {
                 try await Task.detached { try BatteryHealthFolderSource.disconnect() }.value
                 folderConnected = false
+                dailyEnabled = false
+                BatteryHealthDailyRefresh.schedule()
             } catch {
                 self.error = "Could not disconnect the log folder."
             }

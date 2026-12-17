@@ -210,7 +210,7 @@ private struct WatchBatteryView: View {
     }
 
     private func sourceLabel(_ source: WatchHardwareSource) -> some View {
-        Text(source == .registry ? "Battery registry" : "HID sensor")
+        Text(source == .registry ? "Battery registry" : (source == .iops ? "IOPS" : "HID sensor"))
             .font(.caption2)
             .foregroundStyle(.secondary)
     }
@@ -267,6 +267,11 @@ private struct WatchHistoryView: View {
 
 private struct WatchDiagnosticsView: View {
     @EnvironmentObject private var monitor: WatchBatteryMonitor
+    @State private var hideZeros = true
+
+    private var visibleReadings: [WatchDiagnosticReading] {
+        hideZeros ? monitor.diagnostics.filter { !$0.isZero } : monitor.diagnostics
+    }
 
     var body: some View {
         List {
@@ -280,17 +285,29 @@ private struct WatchDiagnosticsView: View {
                     }
                     LabeledContent("Sensor services", value: String(telemetry.serviceCount))
                     LabeledContent("Sensor readings", value: String(telemetry.validSensorCount))
+                    LabeledContent("IOPS sources", value: String(monitor.powerSourceCount))
                 }
                 Text("Hardware reads are experimental until validated on a physical Watch.")
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
+            Section {
+                Button("Send diagnostics to iPhone", systemImage: "iphone.and.arrow.forward") {
+                    Task { await monitor.sendDiagnostics() }
+                }
+                .disabled(monitor.isSampling)
+                if let status = monitor.diagnosticStatus {
+                    Text(verbatim: status).font(.caption2).foregroundStyle(.secondary)
+                }
+                Toggle("Hide zero readings", isOn: $hideZeros)
+                LabeledContent("Visible readings", value: "\(visibleReadings.count)/\(monitor.diagnostics.count)")
+            }
             Section("Raw readings") {
-                if monitor.diagnostics.isEmpty {
+                if visibleReadings.isEmpty {
                     Text("No hardware readings")
                         .foregroundStyle(.secondary)
                 }
-                ForEach(monitor.diagnostics) { item in
+                ForEach(visibleReadings) { item in
                     VStack(alignment: .leading) {
                         Text(verbatim: item.name).font(.caption2).foregroundStyle(.secondary)
                         Text(verbatim: item.value).font(.caption).monospacedDigit()

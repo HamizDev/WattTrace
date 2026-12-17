@@ -6,7 +6,7 @@ Devices → Battery health reads daily Apple Analytics logs supplied by the user
 The existing live sensors, Apple Watch, widgets, entitlements and charging
 history are unchanged. Implementation is original to WattTrace under Apache-2.0.
 BattLab inspired the feature scope; no BattLab or hotd0g implementation is included.
-No sandbox escape or protected system-directory access is attempted.
+No sandbox escape or protected system-directory access is attempted. hotd0g (lostfnm, GPL-3.0; upstream claims iOS 15.0–27.3 RC compatibility) is acknowledged as a research reference only.
 
 1. Settings → Privacy & Security → Analytics & Improvements → Analytics Data.
 2. Share Analytics logs to Files (enable Share iPhone Analytics if necessary).
@@ -17,8 +17,7 @@ No sandbox escape or protected system-directory access is attempted.
 
 Folder access uses the system document picker, an explicitly selected directory,
 a saved minimal security-scoped bookmark, and coordinated read-only access.
-No recursive scan, symlinks, system path probes, background access or file
-modification. At most 4096 immediate entries are considered, and the newest 45
+No recursive scan, symlinks, system path probes or file modification. Optional daily background refresh is restricted to this same user-selected folder. At most 4096 immediate entries are considered, and the newest 45
 matching Analytics names are imported. Expired or revoked access falls back to
 manual import. This does not automatically collect protected iOS system logs.
 Bookmark and provider behavior still require real-device testing.
@@ -102,3 +101,7 @@ contains matching copies of LICENSE and NOTICE, readable offline in Settings →
 About → Open-source licenses. The unsigned IPA verification checks both files
 against the repository texts. No new signing entitlement or share extension
 is required by the Shortcuts action.
+
+## v0.0.14 daily refresh
+
+Once a user has connected a Files folder, a separate opt-in switch requests a daily check at a preferred hour (08:00 by default). iOS determines actual delivery. An overdue check can also run when the app opens; at most one automatic attempt per local day. Each automatic attempt checks at most three previously unimported filename dates, using the existing bounded parser and archive. Manual refresh still checks up to 45 files and can enrich existing dates. Turning the switch off or disconnecting stops pending requests. If a folder/provider or protected local archive is inaccessible in the background, use the manual refresh. The source is not the protected system Analytics directory, and scheduling, access and log generation are not guaranteed. Only import logs from one device into this archive; Apple Watch diagnostic reports are stored separately and are not treated as historical Analytics records.

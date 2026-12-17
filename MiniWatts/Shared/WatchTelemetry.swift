@@ -6,7 +6,7 @@ nonisolated enum WatchCaptureMode: String, Codable, Hashable, Sendable {
 }
 
 nonisolated enum WatchHardwareSource: String, Codable, Hashable, Sendable {
-    case registry, hid
+    case registry, hid, iops
 }
 
 nonisolated enum WatchThermalPressure: String, Codable, Hashable, Sendable {
@@ -100,7 +100,7 @@ nonisolated enum WatchTelemetryDecoder {
     ]
 
     static func decode(registry: [String: Any]?, sensors: [HIDSensors.Reading],
-                       thermalPressure: WatchThermalPressure, hidAvailable: Bool,
+                       thermalPressure: WatchThermalPressure, powerSource: [String: Any]? = nil, hidAvailable: Bool,
                        serviceCount: Int) -> WatchHardwareTelemetry {
         let values = registry ?? [:]
         let registryRail = rail(
@@ -119,8 +119,15 @@ nonisolated enum WatchTelemetryDecoder {
                             range: -5...5),
             source: .hid
         )
-        let battery = [registryRail, hidRail].compactMap { $0 }.first { $0.watts != nil }
-            ?? registryRail ?? hidRail
+        // IOPS capacity fields may be percentages; do not treat them as mAh.
+        // Only explicit voltage and instantaneous current keys are candidates.
+        let iopsRail = rail(
+            voltage: integer(powerSource?["Voltage"], in: 2_000...5_500).map { Double($0) / 1_000 },
+            current: signedMilliamps(powerSource?["InstantAmperage"]).map { Double($0) / 1_000 },
+            source: .iops
+        )
+        let battery = [registryRail, iopsRail, hidRail].compactMap { $0 }.first { $0.watts != nil }
+            ?? registryRail ?? iopsRail ?? hidRail
 
         let wireless = rail(
             voltage: unique(sensors, kind: .voltage, names: ["wireless input voltage"], range: 0.5...30),

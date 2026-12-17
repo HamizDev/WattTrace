@@ -1,6 +1,66 @@
 {
   "sourceLanguage": "en",
   "strings": {
+    "Diagnostics waiting for phone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "诊断等待发送至手机"
+          }
+        }
+      }
+    },
+    "Diagnostics queued for phone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "诊断已进入手机传输队列"
+          }
+        }
+      }
+    },
+    "IOPS sources": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "IOPS 电源数"
+          }
+        }
+      }
+    },
+    "Send diagnostics to iPhone": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "发送诊断至 iPhone"
+          }
+        }
+      }
+    },
+    "Hide zero readings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "隐藏零值"
+          }
+        }
+      }
+    },
+    "Visible readings": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可见读数"
+          }
+        }
+      }
+    },
     "Battery power": {
       "localizations": {
         "zh-Hans": {

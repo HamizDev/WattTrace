@@ -149,3 +149,9 @@ WattTrace 遵循 [Apache License 2.0](LICENSE)，原始版权及第三方授权�
 v0.0.12 开发版已在应用中内置完整 LICENSE / NOTICE，
 可从 **设置 → 关于 → 开源许可证** 离线查看。
 WattTrace 为独立维护项目，并非 MiniWatts 或 BattLab 官方版本。
+
+### v0.0.14
+
+- 手表全量传感器诊断、零值筛选、主动同步 iPhone 与 TXT 导出，补充 IOPS 诊断。
+- 可选每日刷新已授权的 Files 日志目录（系统调度，打开 App 可补跑），不直接访问受保护的系统日志。
+- hotd0g（GPL-3.0）仅作为研究参考鸣谢，未内置源码；S10 电气传感器映射待实机报告确认。

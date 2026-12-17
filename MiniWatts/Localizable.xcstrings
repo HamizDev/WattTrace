@@ -1,6 +1,126 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "Watch diagnostic reports": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手表诊断报告"
+          }
+        }
+      }
+    },
+    "Watch diagnostic report": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手表诊断报告"
+          }
+        }
+      }
+    },
+    "On your Watch, open Sensor diagnostics and send a report in each charging state. Reports are kept separately from battery history.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在手表打开传感器诊断，分别在充电和未充电时发送报告。诊断报告与电池历史分开保存。"
+          }
+        }
+      }
+    },
+    "No Watch diagnostic reports yet.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "暂无手表诊断报告。"
+          }
+        }
+      }
+    },
+    "Daily automatic refresh": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "每日自动刷新"
+          }
+        }
+      }
+    },
+    "Preferred refresh time": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "首选刷新时间"
+          }
+        }
+      }
+    },
+    "iOS schedules the refresh at or after this time. A missed check can run on the next app launch. Only new days in your selected Files folder are checked.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "iOS 在该时间或之后安排刷新，错过时可在下一次打开 App 补跑。仅检查所选 Files 目录中尚未导入的日期。"
+          }
+        }
+      }
+    },
+    "Last automatic refresh": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "上次自动刷新"
+          }
+        }
+      }
+    },
+    "Automatic refresh could not finish. Refresh the selected folder manually if needed.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动刷新未完成。必要时可手动刷新所选目录。"
+          }
+        }
+      }
+    },
+    "Automatic refresh has not completed yet.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "自动刷新尚未完成。"
+          }
+        }
+      }
+    },
+    "hotd0g · GPL-3.0": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hotd0g · GPL-3.0"
+          }
+        }
+      }
+    },
+    "hotd0g by lostfnm: upstream reports iOS 15.0–27.3 RC compatibility. Research reference only; its code is not included in WattTrace.": {
+      "localizations": {
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "hotd0g 作者 lostfnm；上游声明兼容 iOS 15.0–27.3 RC。仅作为研究参考，WattTrace 不包含其代码。"
+          }
+        }
+      }
+    },
     "Estimated to 100%": {
       "localizations": {
         "zh-Hans": {

@@ -10,9 +10,14 @@
 	     this file exists only because UIBackgroundModes has no build setting. -->
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>WattTrace uses Bluetooth only when you request an accessory battery check, to discover supported Battery Services and read the selected accessory.</string>
+	<key>BGTaskSchedulerPermittedIdentifiers</key>
+	<array>
+		<string>com.hamizdev.WattTrace.analytics-refresh</string>
+	</array>
 	<key>UIBackgroundModes</key>
 	<array>
 		<string>audio</string>
+		<string>fetch</string>
 	</array>
 </dict>
 </plist>
