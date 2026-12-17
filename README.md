@@ -28,7 +28,7 @@ development builds, battery health history from Apple Analytics logs.
 
 | Channel | Version | Download |
 | --- | --- | --- |
-| Published preview | v0.0.11 | [Release and unsigned IPA](https://github.com/HamizDev/WattTrace/releases/tag/v0.0.11) |
+| Published preview | v0.0.13 | [Release and unsigned IPA](https://github.com/HamizDev/WattTrace/releases/tag/v0.0.13) |
 | Battery health development | v0.0.12 (unreleased) | [Verified test build](https://github.com/HamizDev/WattTrace/actions/runs/49018704645/artifacts/16635229870) · [PR #14](https://github.com/HamizDev/WattTrace/pull/14) |
 
 1. Download the unsigned IPA from Releases. For the development build, sign
@@ -174,3 +174,9 @@ copyright and third-party notices are preserved in [NOTICE](NOTICE).
 The v0.0.12 development build bundles the full LICENSE and NOTICE and exposes
 them under **Settings → About → Open-source licenses**. WattTrace is not an
 official MiniWatts or BattLab release.
+
+### v0.0.14
+
+- Full Watch sensor diagnostics, optional zero-value filtering, explicit phone transfer and TXT report export; additional read-only IOPS diagnostics.
+- Optional daily refresh of a user-authorized Files log folder, with a preferred hour and foreground catch-up. Does not collect protected system logs.
+- hotd0g (GPL-3.0) is credited as a research reference; its implementation is not included. Series 10 electrical mappings are still pending hardware evidence.

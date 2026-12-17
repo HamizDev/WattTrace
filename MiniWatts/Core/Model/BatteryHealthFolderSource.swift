@@ -81,7 +81,7 @@ nonisolated enum BatteryHealthFolderSource {
         }
     }
 
-    static func refresh() throws -> BatteryHealthImportResult {
+    static func refresh(onlyNewDays: Bool = false) throws -> BatteryHealthImportResult {
         bookmarkLock.lock()
         defer { bookmarkLock.unlock() }
         let bookmark = try bookmarkLocation()
@@ -99,7 +99,16 @@ nonisolated enum BatteryHealthFolderSource {
         }
         if let coordinationError { throw coordinationError }
         guard let outcome else { throw SourceError.permissionDenied }
-        let urls = try outcome.get()
+        var urls = try outcome.get()
+        if onlyNewDays {
+            let archive = try BatteryHealthService.loadArchive(at: BatteryHealthStore.location())
+            let known = Set(archive.records.map(\.day))
+            urls = Array(urls.filter { url in
+                let day = String(url.lastPathComponent.dropFirst("Analytics-".count).prefix(10))
+                return !known.contains(day)
+            }.prefix(3))
+        }
+        try Task.checkCancellation()
         // Directory grant remains active for the whole import; individual
         // reads are coordinated separately, without holding a directory coordinator.
         return try BatteryHealthService.importFolderFiles(urls, at: BatteryHealthStore.location())

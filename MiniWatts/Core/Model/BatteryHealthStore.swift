@@ -109,6 +109,7 @@ nonisolated enum BatteryHealthService {
         defer { archiveLock.unlock() }
         var result = BatteryHealthImportResult(archive: try BatteryHealthStore.load(at: storeURL))
         for url in urls {
+            try Task.checkCancellation()
             do {
                 let record = try parseFile(url)
                 switch result.archive.insert(record) {
@@ -118,6 +119,8 @@ nonisolated enum BatteryHealthService {
                 case .conflict: result.conflicts += 1
                 case .full: result.full += 1
                 }
+            } catch is CancellationError {
+                throw CancellationError()
             } catch {
                 result.failed += 1
             }
@@ -160,6 +163,7 @@ nonisolated enum BatteryHealthService {
         var data = Data()
         // Enforce the limit even when the provider's size is unknown or stale.
         while let chunk = try handle.read(upToCount: 256 * 1024), !chunk.isEmpty {
+            try Task.checkCancellation()
             guard data.count + chunk.count <= AnalyticsLogParser.maximumBytes else {
                 throw AnalyticsLogParser.ParseError.tooLarge
             }

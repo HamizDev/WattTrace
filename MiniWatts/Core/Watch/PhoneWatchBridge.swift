@@ -12,6 +12,7 @@ final class PhoneWatchBridge: NSObject, ObservableObject, WCSessionDelegate {
     @Published private(set) var installed = false
     @Published private(set) var reachable = false
     @Published private(set) var history = WatchBatteryHistory()
+    @Published private(set) var diagnosticReports: [WatchDiagnosticReport] = []
     @Published private(set) var storageAvailable = false
     @Published private(set) var activationFailed = false
 
@@ -36,6 +37,7 @@ final class PhoneWatchBridge: NSObject, ObservableObject, WCSessionDelegate {
         reachable = false
         directory = nil
         history = WatchBatteryHistory()
+        diagnosticReports = []
         storageAvailable = false
     }
 
@@ -55,15 +57,35 @@ final class PhoneWatchBridge: NSObject, ObservableObject, WCSessionDelegate {
         // previous paired watch's data under the current watch's card.
         if activeDirectory != directory {
             directory = activeDirectory
+            diagnosticReports = []
+            if let url = diagnosticURL, let data = try? Data(contentsOf: url), data.count <= 4 * WatchDiagnosticReport.maxBytes,
+               let decoded = try? JSONDecoder().decode([WatchDiagnosticReport].self, from: data) {
+                diagnosticReports = Array(decoded.filter(\.isValid).sorted { $0.capturedAt > $1.capturedAt }.prefix(3))
+            }
             history = WatchBatteryHistory.restored(from: historyURL.flatMap { try? Data(contentsOf: $0) })
             storageAvailable = directory != nil
         } else if !paired || !installed {
+            diagnosticReports = []
             history = WatchBatteryHistory()
             storageAvailable = false
         }
         if includeContext, paired, installed,
            let reading = WatchBatteryReading.decode(session.receivedApplicationContext[WatchBatteryReading.payloadKey] as? Data) {
             accept(reading, deliveryDirectory: activeDirectory)
+        }
+    }
+
+    private var diagnosticURL: URL? { directory?.appendingPathComponent("watttrace-diagnostics-v1.json") }
+
+    private func acceptDiagnostic(_ report: WatchDiagnosticReport, deliveryDirectory: URL?) {
+        refreshConnection()
+        guard activated, paired, installed, directory == deliveryDirectory,
+              !diagnosticReports.contains(where: { $0.id == report.id }) else { return }
+        diagnosticReports.append(report)
+        diagnosticReports.sort { $0.capturedAt > $1.capturedAt }
+        diagnosticReports = Array(diagnosticReports.prefix(3))
+        if let url = diagnosticURL, let data = try? JSONEncoder().encode(diagnosticReports) {
+            try? data.write(to: url, options: [.atomic, .completeFileProtection])
         }
     }
 
@@ -117,6 +139,17 @@ final class PhoneWatchBridge: NSObject, ObservableObject, WCSessionDelegate {
 
     nonisolated func session(_ session: WCSession, didReceiveUserInfo userInfo: [String: Any]) {
         deliver(userInfo[WatchBatteryReading.payloadKey] as? Data, from: session)
+        deliverDiagnostic(userInfo[WatchDiagnosticReport.payloadKey] as? Data, from: session)
+    }
+
+    nonisolated func session(_ session: WCSession, didReceiveMessage message: [String: Any]) {
+        deliverDiagnostic(message[WatchDiagnosticReport.payloadKey] as? Data, from: session)
+    }
+
+    private nonisolated func deliverDiagnostic(_ data: Data?, from session: WCSession) {
+        guard session.activationState == .activated, let report = WatchDiagnosticReport.decode(data) else { return }
+        let deliveryDirectory = session.watchDirectoryURL
+        Task { @MainActor [weak self] in self?.acceptDiagnostic(report, deliveryDirectory: deliveryDirectory) }
     }
 
     nonisolated func session(_ session: WCSession, didReceiveMessageData messageData: Data) {

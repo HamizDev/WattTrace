@@ -41,6 +41,12 @@ struct AppleWatchBatteryCard: View {
                             }
                         }
                     }
+                    NavigationLink {
+                        WatchDiagnosticReportsView()
+                    } label: {
+                        Label("Watch diagnostic reports", systemImage: "doc.text.magnifyingglass")
+                            .font(.subheadline.weight(.semibold))
+                    }
                     Text(connectionTitle)
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(Color.mwMuted)
@@ -216,6 +222,7 @@ private struct WatchTelemetryDetailView: View {
         switch value {
         case .registry: String(localized: "Battery registry")
         case .hid: String(localized: "HID sensor")
+        case .iops: "IOPS"
         case nil: "—"
         }
     }
@@ -228,5 +235,36 @@ private struct WatchTelemetryDetailView: View {
         case .critical: String(localized: "Critical")
         case .unknown: String(localized: "Unknown")
         }
+    }
+}
+
+
+
+private struct WatchDiagnosticReportsView: View {
+    @EnvironmentObject private var bridge: PhoneWatchBridge
+    @State private var preview: DiagnosticReport?
+
+    var body: some View {
+        List {
+            Section {
+                Text("On your Watch, open Sensor diagnostics and send a report in each charging state. Reports are kept separately from battery history.")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            ForEach(bridge.diagnosticReports) { report in
+                Section {
+                    Text(report.capturedAt, format: .dateTime.month().day().hour().minute().second())
+                    Text(verbatim: report.state.rawValue + " · " + (report.batteryPercent.map { "\($0)%" } ?? "—"))
+                    Text(verbatim: "\(report.rows.count)/\(report.totalRows) · IOPS \(report.powerSourceCount)")
+                        .foregroundStyle(.secondary)
+                    DiagnosticReportActions(kind: .watch, makeText: { report.text }, present: { preview = $0 })
+                }
+            }
+            if bridge.diagnosticReports.isEmpty {
+                Text("No Watch diagnostic reports yet.").foregroundStyle(.secondary)
+            }
+        }
+        .navigationTitle("Watch diagnostic reports")
+        .sheet(item: $preview) { report in DiagnosticReportPreview(report: report) }
     }
 }

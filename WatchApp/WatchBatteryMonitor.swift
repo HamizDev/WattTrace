@@ -34,6 +34,9 @@ final class WatchBatteryMonitor: NSObject, ObservableObject, WCSessionDelegate {
     @Published private(set) var reading: WatchBatteryReading?
     @Published private(set) var history = WatchBatteryHistory()
     @Published private(set) var diagnostics: [WatchDiagnosticReading] = []
+    @Published private(set) var diagnosticStatus: String?
+    @Published private(set) var powerSourceCount = 0
+    private var pendingDiagnostics: WatchDiagnosticReport?
     @Published private(set) var connected = false
     @Published private(set) var companionInstalled = false
     @Published private(set) var lastHandedOff: Date?
@@ -153,6 +156,7 @@ final class WatchBatteryMonitor: NSObject, ObservableObject, WCSessionDelegate {
         guard next.isValid else { return }
         reading = next
         diagnostics = result.diagnostics
+        powerSourceCount = result.powerSourceCount
         refreshConnection()
 
         // Keep immediate state changes, manual requests and a one-minute heartbeat.
@@ -201,11 +205,46 @@ final class WatchBatteryMonitor: NSObject, ObservableObject, WCSessionDelegate {
         }
     }
 
+    /// Send only on explicit action. A report is not embedded in history or heartbeat.
+    func sendDiagnostics() async {
+        guard foregroundActive, !isSampling else { return }
+        await sample(force: true)
+        guard let reading, let t = reading.telemetry else { return }
+        let report = WatchDiagnosticReport(id: UUID(), capturedAt: reading.capturedAt,
+            state: reading.state, batteryPercent: reading.batteryPercent, model: reading.model,
+            systemVersion: reading.systemVersion, registryReadable: t.registryReadable,
+            hidAvailable: t.hidAvailable, serviceCount: t.serviceCount, sensorCount: t.validSensorCount,
+            powerSourceCount: min(powerSourceCount, 100), totalRows: diagnostics.count,
+            rows: Array(diagnostics.prefix(WatchDiagnosticReport.limit)))
+        pendingDiagnostics = report
+        publishDiagnostics()
+    }
+
+    private func publishDiagnostics() {
+        guard let report = pendingDiagnostics, let data = report.encoded(),
+              WCSession.isSupported(), WCSession.default.activationState == .activated,
+              companionInstalled else {
+            diagnosticStatus = String(localized: "Diagnostics waiting for phone")
+            return
+        }
+        let session = WCSession.default
+        guard session.outstandingUserInfoTransfers.count < 8 else {
+            diagnosticStatus = String(localized: "Diagnostics waiting for phone")
+            return
+        }
+        let payload = [WatchDiagnosticReport.payloadKey: data]
+        session.transferUserInfo(payload)
+        if session.isReachable { session.sendMessage(payload, replyHandler: nil, errorHandler: nil) }
+        pendingDiagnostics = nil
+        diagnosticStatus = String(localized: "Diagnostics queued for phone")
+    }
+
     private func reconnect() {
         refreshConnection()
         // A cold background launch can finish sampling before WCSession activates.
         // The observation remains in the archive and is sent when connectivity returns.
         if let latest = history.latest { publish(latest) }
+        if pendingDiagnostics != nil { publishDiagnostics() }
     }
 
     nonisolated func session(_ session: WCSession, activationDidCompleteWith activationState: WCSessionActivationState,

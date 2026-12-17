@@ -5,6 +5,7 @@ import Foundation
 nonisolated struct DiagnosticReport: Identifiable, Sendable {
     enum Kind: String, Sendable {
         case thermal
+        case watch
         case caseVisibility = "case-visibility"
     }
 

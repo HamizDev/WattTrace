@@ -153,6 +153,7 @@ struct DiagnosticReportPreview: View {
     private var title: LocalizedStringResource {
         switch report.kind {
         case .thermal: return "Thermal validation report"
+        case .watch: return "Watch diagnostic report"
         case .caseVisibility: return "Case visibility report"
         }
     }

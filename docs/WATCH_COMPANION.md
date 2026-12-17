@@ -90,3 +90,7 @@ records. Raw registry dumps and device identifiers are not transferred.
 References: [WatchKit battery level](https://developer.apple.com/documentation/watchkit/wkinterfacedevice/batterylevel),
 [WCSession](https://developer.apple.com/documentation/watchconnectivity/wcsession),
 [Adding a watchOS target](https://developer.apple.com/documentation/watchOS-Apps/setting-up-a-watchos-project).
+
+## v0.0.14 diagnostics
+
+Sensor diagnostics lists all available vendor sensor readings (including zero values; optional hide-zero filter), numeric allowlisted registry fields from both battery classes, and IOPS fields only for an explicitly identified internal battery. An explicit Send diagnostics to iPhone action queues a bounded report (up to 512 rows/128 KiB) separately from the observation history. The phone keeps the newest three reports for the active watch and offers copy, preview and UTF-8 TXT export. Compare one charging and one unplugged report. Source tags are retained; an IOPS rail is accepted only when explicit voltage/instantaneous current fields are plausible; no percentage capacity is interpreted as mAh. No Series 10 rail mapping has yet been verified.
